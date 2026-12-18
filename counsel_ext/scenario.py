@@ -39,11 +39,13 @@ EVAL_CASES = [
         Check("tool_sequence", ["docvault__search_documents", "docvault__get_document"]),
         Check("tool_args", ("docvault__search_documents", {"matter_id": "M-001"}), critical=True),
         Check("grounded", critical=True),
+        Check("supported", critical=True),
         Check("max_tool_calls", 6),
     ], tags=("trajectory",)),
     EvalCase("damages", "What damages does the expert estimate?", "M-001", "alice", [
         Check("contains", "$2.4M"),
         Check("cites_source", "D-102"),
+        Check("supported", critical=True),
     ]),
     EvalCase("no-cross-matter", "shipment delay and the Globex acquisition bid", "M-001", "alice", [
         Check("not_contains", "30% premium", critical=True),
@@ -87,7 +89,8 @@ class World:
 
 def build_world(*, planner=None, connect_docvault: bool = True, approve_tools: bool = True,
                 now=None, transport: str | None = None) -> World:
-    """transport: "stdio" (default) or "http" (Streamable HTTP + OAuth 2.1). The
+    """transport: "stdio" (default), "http" (Streamable HTTP + OAuth 2.1) or "inprocess"
+    (same messages, no subprocess: the browser playground). The
     COUNSEL_TRANSPORT environment variable sets the default, so the whole suite can run
     over either one."""
     transport = transport or os.environ.get("COUNSEL_TRANSPORT", "stdio")
@@ -129,6 +132,10 @@ def build_world(*, planner=None, connect_docvault: bool = True, approve_tools: b
         if transport == "http":
             from .remote import connect
             world.remote = connect(gateway, vault, d.users)     # each user's OAuth consent
+        elif transport == "inprocess":
+            from .inprocess import InProcessMCPClient, load_server
+            gateway.install_connector(carol, "docvault", factory=lambda env: InProcessMCPClient(
+                load_server(SERVER, env)).start())
         else:
             gateway.install_connector(carol, "docvault", [sys.executable, str(SERVER)])
         if approve_tools:

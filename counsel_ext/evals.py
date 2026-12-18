@@ -133,6 +133,8 @@ def grade(case: EvalCase, result: RunResult, judge: Judge | None = None) -> Case
             ok = all(r.ok or (r.error or "").startswith("connector") for r in calls)
         elif c.kind == "grounded":           # every citation is a document this run retrieved
             ok = not getattr(result, "ungrounded", [])
+        elif c.kind == "supported":          # every cited claim is supported by its source's text
+            ok = not getattr(result, "unsupported", [])
         elif c.kind == "judge":
             ok = judge(c.arg, case.request, result.answer) if judge else False
         else:

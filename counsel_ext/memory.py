@@ -9,6 +9,9 @@ Phase plan encoded in MemoryPolicy.enabled_scopes (per org, admin-controlled):
 Guardrails on every write:
   - secrets/PII are refused (SSNs, card numbers, credentials)
   - client-specific facts are refused at USER/ORG scope (would leak across matters)
+  - destinations are refused: memory holds preferences, never an address or link to send to
+  - instruction-like text is refused (best effort: a reworded instruction can get through,
+    which is why memory can never grant a tool or an approval)
   - every item carries provenance, an owner, a retention deadline and a status
 User control: inspect, confirm/reject suggestions, forget. Admin control: enable
 scopes, set retention, purge. Every action is audited (digests, never the text).
@@ -42,6 +45,9 @@ class MStatus(str, Enum):
     ACTIVE = "active"
     REJECTED = "rejected"
     DELETED = "deleted"
+
+
+DESTINATION = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+|\bhttps?://|\bwww\.", re.I)
 
 
 class MemoryGuardError(Exception):
@@ -128,6 +134,10 @@ class MemoryStore:
         for label, rx in SENSITIVE.items():
             if rx.search(text):
                 self._deny(p, scope, f"refused: looks like a {label}")
+        if DESTINATION.search(text):
+            # deterministic, unlike the injection heuristic: an address or link in memory is a
+            # standing instruction waiting for a model to act on it
+            self._deny(p, scope, "refused: memory holds preferences, never an email address or link")
         if looks_like_injection(text):
             # memory is re-read in every later conversation: an injected instruction stored here
             # would persist (memory poisoning), so instruction-like text is never remembered

@@ -16,6 +16,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Callable, Protocol
 
+from . import claims
 from .audit import AuditLog
 from .gateway import Confirm, Gateway, ToolOutcome
 from .memory import MemoryItem, MemoryStore, Scope
@@ -47,6 +48,12 @@ class AgentResult:
     retrieved: list[str] = field(default_factory=list)      # doc ids the gateway let through
     ungrounded: list[str] = field(default_factory=list)     # cited, but never retrieved this run
     trace: list[dict[str, Any]] = field(default_factory=list)  # the run, step by step, for review
+    claims: list[Any] = field(default_factory=list)          # claims.Claim: each cited claim, checked
+    sources: dict[str, str] = field(default_factory=dict)     # doc id -> text this run received
+
+    @property
+    def unsupported(self) -> list[Any]:
+        return [c for c in self.claims if not c.supported]
 
     @property
     def tool_names(self) -> list[str]:
@@ -141,6 +148,9 @@ class Agent:
                 for doc_id in _doc_ids(out.data):
                     if doc_id not in result.retrieved:
                         result.retrieved.append(doc_id)
+                for doc_id, text in _doc_texts(out.data).items():
+                    if len(text) > len(result.sources.get(doc_id, "")):
+                        result.sources[doc_id] = text
             for f in out.flags:
                 if f not in result.warnings:
                     result.warnings.append(f)
@@ -156,11 +166,37 @@ class Agent:
         step({"stage": "grounding", "ok": not result.ungrounded,
               "detail": "nothing cited" if not result.citations else f"cited {result.citations}; "
               + (f"never retrieved: {result.ungrounded}" if result.ungrounded else "every citation was retrieved")})
+        # Claims: does each cited sentence say what its source says? Unsupported ones are
+        # marked in the answer itself, so the lawyer never reads one unflagged.
+        result.claims = claims.check(result.answer, result.sources)
+        bad = result.unsupported
+        if bad:
+            result.answer = claims.mark(result.answer, result.claims)
+            result.warnings.append(f"unsupported_claims:{len(bad)}")
+        if result.claims:
+            step({"stage": "claim check", "ok": not bad,
+                  "detail": f"{len(result.claims) - len(bad)} of {len(result.claims)} cited claims supported by their source"
+                  + "".join(f"; “{c.text[:70]}” → {'; '.join(c.reasons)}" for c in bad),
+                  "claims": [{"text": c.text, "cites": c.cites, "supported": c.supported, "reasons": c.reasons}
+                             for c in result.claims]})
         self.audit.record(org_id=p.org_id, actor=p.user_id, action="agent.run", resource=skill.key,
                           decision="info", matter=matter_id, tools=result.attempted_tools,
                           citations=result.citations, memories=result.memories_used,
-                          ungrounded=result.ungrounded)
+                          ungrounded=result.ungrounded, unsupported_claims=len(bad))
         return result
+
+
+def _doc_texts(data: Any) -> dict[str, str]:
+    """The text a run actually received, per document: full bodies, or search snippets."""
+    if not isinstance(data, dict) or "error" in data:
+        return {}
+    out = {}
+    if isinstance(data.get("doc_id"), str):
+        out[data["doc_id"]] = f"{data.get('title', '')}. {data.get('body', '')}"
+    for r in data.get("results", []) if isinstance(data.get("results"), list) else []:
+        if isinstance(r, dict) and isinstance(r.get("doc_id"), str):
+            out.setdefault(r["doc_id"], f"{r.get('title', '')}. {r.get('snippet', '')}")
+    return out
 
 
 def _doc_ids(data: Any) -> list[str]:

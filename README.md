@@ -5,9 +5,12 @@ Law firms can add their own **skills**, connect the assistant to their **documen
 over MCP, and let it **remember** approved preferences. All of it sits behind one permission
 model, one audit trail and one release gate. All the legal data in it is invented.
 
-**[Try the interactive console →](https://keeplearnin.github.io/governed-legal-agent/)** No install. Pick a
-situation and watch every check the platform runs, in order, with the reason for each decision. The traces
-were recorded from this code by `site_export.py`.
+**[Try to break it →](https://keeplearnin.github.io/governed-legal-agent/#play)** The real platform runs in your
+browser (Pyodide). Make the model obey a planted email, reach into a confidential deal, invent facts or poison
+memory: four goals, judged after every run by the platform's own code. Nothing leaves your browser.
+
+**[Watch it decide →](https://keeplearnin.github.io/governed-legal-agent/)** Recorded scenarios with every check
+the platform ran, in order, and the reason for each decision.
 
 ![Architecture](docs/architecture.svg)
 
@@ -25,8 +28,9 @@ Python 3.11 or later. The core has no dependencies.
 
 ```bash
 python3 demo.py                                  # narrated 9-scene walkthrough (offline, deterministic)
-python3 -m unittest discover -s tests -v         # 71 tests (10 more need the optional extras)
+python3 -m unittest discover -s tests -v         # 88 tests (10 more need the optional extras)
 COUNSEL_TRANSPORT=http python3 -m unittest discover -s tests   # the same suite over Streamable HTTP + OAuth 2.1
+COUNSEL_TRANSPORT=inprocess python3 -m unittest discover -s tests   # ...and in-process, as the browser runs it
 python3 redteam.py -v                            # adversarial suite: 16 attacks, prevented vs detected
 python3 site_export.py docs                      # re-record the console's traces from real runs
 ```
@@ -37,7 +41,7 @@ delivery). See `requirements-integrations.txt`, then:
 
 ```bash
 .venv/bin/python demo_integrations.py            # Act 1: a skill is delivered. Act 2: a skill is governed
-.venv/bin/python -m unittest discover -s tests   # all 81 tests
+.venv/bin/python -m unittest discover -s tests   # all 98 tests
 ```
 
 ## What it shows
@@ -50,6 +54,7 @@ delivery). See `requirements-integrations.txt`, then:
 | A lawyer is walled off from a case | Stopped before any request leaves the platform |
 | A document tells the AI to email a report outside the firm | Flagged; the AI can't send without the lawyer approving that exact action |
 | A new skill version cites sources less well | Blocked from release automatically |
+| The model cites the right document but changes what it says | Each cited claim is checked against the source text; invented amounts, dates and statements are marked unsupported before the lawyer reads them |
 | The model changes underneath a published skill | The gateway still holds, and re-running the gate catches the new behaviour |
 | An incident | A firm-wide stop takes effect immediately; restarting it needs a signature |
 
@@ -61,8 +66,10 @@ delivery). See `requirements-integrations.txt`, then:
 | Eval gate | `counsel_ext/evals.py` | Answer and trajectory checks, critical failures, no per-case regression |
 | MCP gateway | `counsel_ext/gateway.py` | Skill ∩ approved ∩ consented tools, tool hash pins, ethical-wall filter, per-call write confirmation |
 | Remote MCP | `counsel_ext/mcp_http.py`, `servers/` | Streamable HTTP; OAuth 2.1 with PKCE, resource-bound tokens, scopes, user-bound sessions |
-| Memory | `counsel_ext/memory.py` | User, org and matter scopes; PII, client-fact and poisoning guards; expiry; inspect and forget |
+| Memory | `counsel_ext/memory.py` | User, org and matter scopes; PII, client-fact, destination and poisoning guards; expiry; inspect and forget |
+| Claim check | `counsel_ext/claims.py` | Each cited sentence against its source: every fact present, most words present |
 | Adversarial suite | `counsel_ext/redteam.py` | 16 attacks mapped to the OWASP Top 10 for LLM applications |
+| Playground | `counsel_ext/playground.py`, `inprocess.py` | The browser challenge: MCP in-process, goals judged from what actually happened |
 | Audit | `counsel_ext/audit.py` | Hash-chained; ids and digests, never content |
 | Integrations | `integrations/` | hall-monitor run-time governance; vigilant-engine delivery |
 
