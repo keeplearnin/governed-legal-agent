@@ -15,8 +15,9 @@ What a long run adds to a single question, and what this module enforces:
   * re-authorisation: access is checked at every batch, not once at the start
   * budgets: tool calls and estimated model cost, checked before each document; raising one
     needs an org admin, not the lawyer running the review
-  * durability: the run serialises to JSON after every step and resumes where it stopped,
-    without reading a finished document twice
+  * durability: every step saves a sealed checkpoint on the server, and a run resumes from the
+    latest one without reading a finished document twice. An edited, forged or out-of-date
+    copy of a run is refused
   * grounding: every finding carries the clause it judged, cut from the document itself, so a
     lawyer reads the source next to the verdict; a document that could not be read becomes a
     review item, never a silent gap in the report
@@ -28,6 +29,8 @@ import hashlib
 import hmac
 import json
 import os
+import re
+import secrets
 import sys
 from dataclasses import asdict, dataclass, field
 from enum import Enum
@@ -49,6 +52,9 @@ _IMPL = Path(__file__).resolve().parent.parent / "delivery" / "contract-review" 
 SEVERITY = {("PB-1", "deviation"): "high", ("PB-1", "missing"): "high", ("PB-4", "missing"): "high",
             ("PB-2", "deviation"): "medium", ("PB-2", "missing"): "medium", ("PB-3", "deviation"): "medium",
             ("PB-4", "deviation"): "medium"}
+# Refusals that are about one document: a lawyer decides it. Any other refusal (a wall, a firm-wide
+# stop, a rate limit, a revoked tool) would hit every document, so the run pauses and nothing is lost.
+ABOUT_THE_DOCUMENT = ("matter-bound document", "result filter", "connector call")
 HEADINGS = {"PB-1": "Limitation of Liability", "PB-2": "Governing Law", "PB-3": "Term and Renewal",
             "PB-4": "Confidentiality"}
 PAST = {"accept": "accepted", "override": "overrode", "escalate": "escalated"}
@@ -122,6 +128,7 @@ class Run:
     approved_by: str = ""
     batches: int = 0
     halt_reason: str = ""
+    revision: int = 0                  # goes up by one at every save; an older copy is refused
 
     @property
     def pending(self) -> list[Task]:
@@ -131,52 +138,92 @@ class Run:
     def open_items(self) -> list[ReviewItem]:
         return [i for i in self.items if i.open]
 
-    def to_json(self) -> str:
-        """Plain JSON of the run. Prefer `seal` for anything that leaves the server process."""
-        return json.dumps(asdict(self), default=str)
+    def seal(self, key: bytes) -> str:
+        """The run as JSON with an HMAC over it. The key never leaves the server."""
+        payload = json.dumps(asdict(self), default=str)
+        return json.dumps({"v": 1, "payload": payload, "sig": _sign(key, payload)})
 
     @classmethod
-    def from_json(cls, s: str) -> "Run":
-        """Load an unsealed payload. Production paths must use `unseal` with a server-held key."""
-        d = json.loads(s)
+    def unseal(cls, sealed: str, key: bytes) -> "Run":
+        """The only way to read a run back. Proves nobody edited it; CheckpointStore and
+        ContractReviewWorkflow.load prove it is also the latest."""
+        try:
+            envelope = json.loads(sealed)
+            payload, sig = envelope["payload"], envelope["sig"]
+            intact = hmac.compare_digest(_sign(key, payload), sig)
+        except (ValueError, KeyError, TypeError, AttributeError):
+            raise WorkflowError("checkpoint is not a sealed envelope") from None
+        if not intact:
+            raise WorkflowError("checkpoint seal mismatch: refusing to resume")
+        d = json.loads(payload)
         d["state"] = State(d["state"])
         d["budget"] = Budget(**d["budget"])
         d["tasks"] = [Task(**t) for t in d["tasks"]]
         d["items"] = [ReviewItem(**i) for i in d["items"]]
         return cls(**d)
 
-    def seal(self, key: bytes | None = None) -> str:
-        """HMAC-seal the checkpoint. The key stays server-side; the client never holds it."""
-        key = key if key is not None else checkpoint_key()
-        payload = self.to_json()
-        sig = hmac.new(key, payload.encode(), hashlib.sha256).hexdigest()
-        return json.dumps({"v": 1, "payload": payload, "sig": sig})
 
-    @classmethod
-    def unseal(cls, s: str, key: bytes | None = None) -> "Run":
-        key = key if key is not None else checkpoint_key()
-        envelope = json.loads(s)
-        if not isinstance(envelope, dict) or "payload" not in envelope or "sig" not in envelope:
-            raise WorkflowError("checkpoint is not a sealed envelope")
-        payload = envelope["payload"]
-        if not isinstance(payload, str):
-            raise WorkflowError("checkpoint payload must be a string")
-        expected = hmac.new(key, payload.encode(), hashlib.sha256).hexdigest()
-        if not hmac.compare_digest(expected, str(envelope["sig"])):
-            raise WorkflowError("checkpoint seal mismatch — refusing to resume")
-        return cls.from_json(payload)
+def _sign(key: bytes, payload: str) -> str:
+    return hmac.new(key, payload.encode(), hashlib.sha256).hexdigest()
 
 
-def checkpoint_key() -> bytes:
-    """Server-held secret for sealing portfolio-review checkpoints.
+KEY_VAR = "COUNSEL_CHECKPOINT_KEY"
+MIN_KEY_BYTES = 32
 
-    Set COUNSEL_CHECKPOINT_KEY in production. Demo/tests fall back to a fixed key so the
-    suite stays offline-deterministic; never ship that fallback outside this repository.
+
+class CheckpointStore:
+    """Where runs live between steps: the latest sealed checkpoint of each run, and only that.
+
+    With no `path` the checkpoints are in memory and the key is random, so both end with the
+    process. With a `path` they outlive it, so the key must be configured: there is no default
+    key to fall back to. Production swaps the files for a database with compare-and-swap.
     """
-    env = os.environ.get("COUNSEL_CHECKPOINT_KEY", "").encode()
-    if env:
-        return env
-    return b"counsel-ext-demo-checkpoint-key-not-for-production"
+
+    def __init__(self, path: Path | str | None = None, *, key: bytes | None = None) -> None:
+        self.path = Path(path) if path is not None else None
+        key = key or os.environ.get(KEY_VAR, "").encode()
+        if not key and self.path is None:
+            key = secrets.token_bytes(MIN_KEY_BYTES)
+        if not key:
+            raise WorkflowError(f"saved checkpoints need a key: set {KEY_VAR}")
+        if len(key) < MIN_KEY_BYTES:
+            raise WorkflowError(f"the checkpoint key must be at least {MIN_KEY_BYTES} bytes")
+        self._key = key
+        self._memory: dict[str, str] = {}
+        if self.path is not None:
+            self.path.mkdir(parents=True, exist_ok=True, mode=0o700)   # they quote contract text
+
+    def _file(self, run_id: str) -> Path:
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", run_id):
+            raise WorkflowError(f"invalid run id {run_id!r}")
+        return self.path / f"{run_id}.json"
+
+    def load(self, run_id: str) -> Run | None:
+        if self.path is None:
+            sealed = self._memory.get(run_id)
+        else:
+            f = self._file(run_id)
+            sealed = f.read_text() if f.exists() else None
+        return Run.unseal(sealed, self._key) if sealed is not None else None
+
+    def check_current(self, run: Run) -> None:
+        saved = self.load(run.run_id)
+        if (saved.revision if saved else 0) != run.revision:
+            raise WorkflowError(f"this copy of {run.run_id} is out of date: load it again")
+
+    def save(self, run: Run) -> None:
+        self.check_current(run)
+        run.revision += 1
+        sealed = run.seal(self._key)
+        if self.path is None:
+            self._memory[run.run_id] = sealed
+            return
+        target = self._file(run.run_id)
+        tmp = target.with_suffix(".tmp")
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w") as f:
+            f.write(sealed)
+        os.replace(tmp, target)                   # a crash leaves the old checkpoint or the new one
 
 
 def load_skill_package():
@@ -211,8 +258,9 @@ def publish_contract_review(world) -> Any:
 
 
 class ContractReviewWorkflow:
-    def __init__(self, world):
+    def __init__(self, world, checkpoints: CheckpointStore | None = None):
         self.w = world
+        self.checkpoints = checkpoints or CheckpointStore()
         self.audit = world.audit
         self.pkg = load_skill_package()
 
@@ -228,6 +276,35 @@ class ContractReviewWorkflow:
         run.state, run.halt_reason = state, (why if state not in (State.RUNNING, State.COMPLETED) else "")
         self._event(run, "state", why)
         self._audit(run, "workflow", "workflow.state", reason=f"{state.value}: {why}")
+
+    def _save(self, run: Run) -> None:
+        """Every public step ends here. The audit keeps the revision, so a store that is rolled
+        back to an older checkpoint is caught by load()."""
+        self.checkpoints.save(run)
+        self._audit(run, "workflow", "workflow.checkpoint", revision=run.revision)
+
+    def load(self, p: Principal, run_id: str) -> Run:
+        """Pick a run up again, after a restart or in another session."""
+        run = self.checkpoints.load(run_id)
+        if run is None:
+            raise WorkflowError(f"no saved run {run_id}")
+        self._require_access(p, run)
+        audited = max((e.details["revision"] for e in self.audit.query(run.org_id, action="workflow.checkpoint")
+                       if e.resource == f"workflow:{run_id}"), default=None)
+        if audited is None:
+            raise WorkflowError(f"the audit log has no record of {run_id}")
+        if run.revision < audited:
+            raise WorkflowError(f"the saved copy of {run_id} is older than the audit log's last record of it")
+        return run
+
+    def _is_admin(self, p: Principal, run: Run) -> bool:
+        return p.org_id == run.org_id and self.w.gateway.policy.has_role(p, Role.ORG_ADMIN)
+
+    def _requester(self, run: Run) -> Principal:
+        p = self.w.directory.users.get(run.requester)
+        if p is None or p.org_id != run.org_id:
+            raise WorkflowError(f"{run.requester} is no longer a user of the firm")
+        return p
 
     def _skill(self, run: Run):
         """The version the plan was approved against, never whatever is current now."""
@@ -288,9 +365,11 @@ class ContractReviewWorkflow:
                                  f"batches of up to {batch_size}; estimate {est_calls} tool calls, ${est_cost:.3f}",
                     estimate={"tool_calls": est_calls, "cost_usd": round(est_cost, 4)})
         self._audit(run, p.user_id, "workflow.plan", reason=f"{len(run.tasks)} documents", skill=sv.key)
+        self._save(run)
         return run
 
     def approve_plan(self, p: Principal, run: Run) -> None:
+        self.checkpoints.check_current(run)
         if run.state is not State.PLANNED:
             raise WorkflowError(f"run is {run.state.value}, not planned")
         if p.user_id != run.requester:
@@ -299,21 +378,33 @@ class ContractReviewWorkflow:
         run.approved_by = p.user_id
         self._audit(run, p.user_id, "workflow.plan_approved", decision="allow")
         self._set(run, State.RUNNING, f"plan approved by {p.user_id}")
+        self._save(run)
 
     # ---- execution -------------------------------------------------------------
     def run_batch(self, run: Run) -> None:
         """One batch, if the run may proceed. Every halt says why, and is audited."""
+        self.checkpoints.check_current(run)
         if run.state is not State.RUNNING:
             return
+        self._run_batch(run)
+        self._save(run)
+
+    def _run_batch(self, run: Run) -> None:
         if not run.approved_by:                       # however it got here, nothing is read unapproved
             return self._set(run, State.PLANNED, "the plan has not been approved by the responsible lawyer")
+        stop = self.w.gateway.kill_switch.status(run.org_id)
+        if stop is not None:
+            return self._set(run, State.BLOCKED, f"firm-wide stop by {stop.engaged_by}: {stop.reason}")
+        try:
+            requester = self._requester(run)
+        except WorkflowError as e:
+            return self._set(run, State.BLOCKED, str(e))
         try:
             self._skill(run)
         except (SkillError, PermissionDenied) as e:
             return self._set(run, State.BLOCKED, f"{run.skill_key} can no longer run: {e}")
         if not self.w.gateway.enabled_tools(run.org_id) >= {"docvault.get_document"}:
             return self._set(run, State.STOPPED, "the document system's tools are disabled for this firm")
-        requester = self.w.user(run.requester)
         ok, why = self.w.directory.can_access_matter(requester, run.matter_id)
         if not ok:                                    # walls can change in the middle of a run
             return self._set(run, State.BLOCKED, f"{run.requester} lost access: {why}")
@@ -359,7 +450,7 @@ class ContractReviewWorkflow:
         if not out.ok:
             error = out.error or "refused"
             self._event(run, "document", f"{task.doc_id}: refused: {error}", doc=task.doc_id, ok=False)
-            if out.denied_by in ("ethical wall", "rate limit"):
+            if out.denied_by is not None and out.denied_by not in ABOUT_THE_DOCUMENT:
                 task.error = error                    # stays pending: retried once the cause is gone
                 return self._set(run, State.BLOCKED, f"{task.doc_id}: {error}")
             task.status, task.error = "failed", error
@@ -414,6 +505,7 @@ class ContractReviewWorkflow:
     # ---- people ----------------------------------------------------------------
     def decide(self, p: Principal, run: Run, item_id: str, decision: str, *, reason: str = "",
                assign_to: str = "") -> ReviewItem:
+        self.checkpoints.check_current(run)
         self._require_access(p, run)
         it = next((i for i in run.items if i.item_id == item_id), None)
         if it is None:
@@ -443,11 +535,13 @@ class ContractReviewWorkflow:
                 self._set(run, State.RUNNING, "high-risk findings decided")
             else:
                 self._finish(run)
+        self._save(run)
         return it
 
     def raise_budget(self, p: Principal, run: Run, *, max_tool_calls: int | None = None,
                      max_cost_usd: float | None = None) -> None:
-        if Role.ORG_ADMIN not in p.roles or p.org_id != run.org_id:
+        self.checkpoints.check_current(run)
+        if not self._is_admin(p, run):
             raise WorkflowError("raising a run's budget needs an org admin")
         if run.state is not State.BUDGET_EXCEEDED:
             raise WorkflowError(f"run is {run.state.value}")
@@ -458,29 +552,36 @@ class ContractReviewWorkflow:
         self._audit(run, p.user_id, "workflow.budget", decision="allow",
                     reason=f"{run.budget.max_tool_calls} calls, ${run.budget.max_cost_usd:.2f}")
         self._set(run, State.RUNNING, f"budget raised by {p.user_id}")
+        self._save(run)
 
     def stop(self, p: Principal, run: Run, why: str = "stopped by an admin") -> None:
-        if Role.ORG_ADMIN not in p.roles or p.org_id != run.org_id:
+        self.checkpoints.check_current(run)
+        if not self._is_admin(p, run):
             raise WorkflowError("stopping a run needs an org admin")
         if run.state not in (State.RUNNING, State.AWAITING_REVIEW, State.BUDGET_EXCEEDED, State.BLOCKED):
             raise WorkflowError(f"a {run.state.value.replace('_', ' ')} run cannot be stopped")
         self._audit(run, p.user_id, "workflow.stop", decision="allow", reason=why)
         self._set(run, State.STOPPED, why)
+        self._save(run)
 
     def resume(self, p: Principal, run: Run) -> None:
+        self.checkpoints.check_current(run)
         if run.state not in (State.STOPPED, State.BLOCKED):
             raise WorkflowError(f"run is {run.state.value}")
         if p.org_id != run.org_id:
             raise WorkflowError("cross-tenant access")
-        admin = Role.ORG_ADMIN in p.roles
+        if self.w.gateway.kill_switch.status(run.org_id) is not None:
+            raise WorkflowError("the firm-wide stop is still engaged")
+        admin = self._is_admin(p, run)
         if run.state is State.STOPPED and not admin:
             raise WorkflowError("a stopped run is resumed by an org admin")
         if run.state is State.BLOCKED:
             if not admin and p.user_id != run.requester:
                 raise WorkflowError("a blocked run is resumed by its lawyer or an org admin")
-            self._require_access(self.w.user(run.requester), run)
+            self._require_access(self._requester(run), run)
         self._audit(run, p.user_id, "workflow.resume", decision="allow")
         self._set(run, State.RUNNING, f"resumed by {p.user_id}")
+        self._save(run)
 
     # ---- output ----------------------------------------------------------------
     def report(self, run: Run) -> dict[str, Any]:

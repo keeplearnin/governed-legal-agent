@@ -25,12 +25,6 @@ class Principal:
     roles: frozenset[Role] = frozenset({Role.MEMBER})
     groups: frozenset[str] = frozenset()
 
-    def has(self, role: Role) -> bool:
-        return role in self.roles
-
-    def has_admin(self) -> bool:
-        return Role.ORG_ADMIN in self.roles
-
 
 # What a user or the model is told when matter access is refused. One message for unknown,
 # restricted and screened alike: telling them apart would confirm that a matter exists, and in
@@ -60,6 +54,50 @@ class Directory:
         # label a third-party document system puts on its results.
         self.documents: dict[str, str] = {}
 
+    def current(self, p: Principal) -> Principal | None:
+        """This user as the firm records them now, or None if they have left."""
+        u = self.users.get(p.user_id)
+        return u if u is not None and u.org_id == p.org_id else None
+
+    def replace_org(self, org_id: str, users: list[Principal], matters: list[Matter],
+                    documents: dict[str, str]) -> dict[str, list[str]]:
+        """Make this firm's users, matters and filing exactly what its systems of record say.
+        Whatever they no longer list is removed. Everything is validated first, so a bad sync
+        changes nothing. Returns the ids removed."""
+        matter_ids = {m.matter_id for m in matters}
+        if not users:
+            raise ValueError(f"refusing a sync that lists no users for {org_id}")   # an outage, not a fact
+        for kind, ids in (("user", [u.user_id for u in users]), ("matter", [m.matter_id for m in matters])):
+            if len(ids) != len(set(ids)):
+                raise ValueError(f"the sync lists a {kind} twice")
+        for x in [*users, *matters]:
+            if x.org_id != org_id:
+                raise ValueError(f"the sync for {org_id} contains a record of {x.org_id}")
+        for doc_id, matter_id in documents.items():
+            if matter_id not in matter_ids:
+                raise ValueError(f"{doc_id} is filed under {matter_id}, which the sync does not list")
+
+        def ours(matter_id: str) -> bool:
+            return matter_id in self.matters and self.matters[matter_id].org_id == org_id
+
+        # ids are global here; one firm's sync must never take over another firm's record
+        clash = ([u.user_id for u in users if u.user_id in self.users and self.users[u.user_id].org_id != org_id]
+                 + [m for m in matter_ids if m in self.matters and not ours(m)]
+                 + [d for d in documents if d in self.documents and not ours(self.documents[d])])
+        if clash:
+            raise ValueError(f"ids already belong to another firm: {sorted(clash)}")
+
+        old_users = {k for k, u in self.users.items() if u.org_id == org_id}
+        old_matters = {k for k in self.matters if ours(k)}
+        old_docs = {d for d, m in self.documents.items() if ours(m)}
+        removed = {"users": sorted(old_users - {u.user_id for u in users}),
+                   "matters": sorted(old_matters - matter_ids), "documents": sorted(old_docs - set(documents))}
+        self.users = {k: u for k, u in self.users.items() if k not in old_users} | {u.user_id: u for u in users}
+        self.matters = ({k: m for k, m in self.matters.items() if k not in old_matters}
+                        | {m.matter_id: m for m in matters})
+        self.documents = {d: m for d, m in self.documents.items() if d not in old_docs} | documents
+        return removed
+
     def file_document(self, doc_id: str, matter_id: str) -> None:
         if matter_id not in self.matters:
             raise KeyError(f"unknown matter {matter_id}")
@@ -77,6 +115,8 @@ class Directory:
         return m
 
     def can_access_matter(self, p: Principal, matter_id: str) -> tuple[bool, str]:
+        if self.current(p) is None:
+            return False, f"{p.user_id} is not a current user of {p.org_id}"
         m = self.matters.get(matter_id)
         if m is None:
             return False, f"unknown matter {matter_id}"

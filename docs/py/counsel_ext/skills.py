@@ -22,7 +22,7 @@ from typing import TYPE_CHECKING, Callable
 
 from .audit import digest
 from .policy import PermissionDenied, PolicyEngine
-from .tenancy import Principal
+from .tenancy import Principal, Role
 
 if TYPE_CHECKING:
     from .evals import GateResult
@@ -103,7 +103,7 @@ class SkillRegistry:
         versions = self._versions.setdefault((p.org_id, name), {})
         if versions:
             authors = {sv.author for sv in versions.values()}
-            if p.user_id not in authors and not p.has_admin():
+            if p.user_id not in authors and not self.policy.has_role(p, Role.ORG_ADMIN):
                 raise PermissionDenied(f"{name} is owned by {sorted(authors)}")
             latest = max(versions, key=parse_semver)
             if parse_semver(version) <= parse_semver(latest):
@@ -228,7 +228,7 @@ class SkillRegistry:
     def resolve_for_test(self, p: Principal, name: str, version: str) -> SkillVersion:
         """Authors may run their own drafts in a test chat / eval run."""
         sv = self._get(p.org_id, name, version)
-        if sv.author != p.user_id and not p.has_admin():
+        if sv.author != p.user_id and not self.policy.has_role(p, Role.ORG_ADMIN):
             raise PermissionDenied("only the author can test a draft")
         return sv
 
@@ -247,13 +247,14 @@ class SkillRegistry:
 
     # ---- helpers -----------------------------------------------------------
     def _author_or_admin(self, p: Principal, sv: SkillVersion, verb: str) -> None:
-        if p.user_id != sv.author and not p.has_admin():
+        if p.user_id != sv.author and not self.policy.has_role(p, Role.ORG_ADMIN):
             self.audit.record(org_id=p.org_id, actor=p.user_id, action=f"skill.{verb}", resource=sv.key,
                               decision="deny", reason="not the author or an org admin")
             raise PermissionDenied(f"only {sv.author} or an org admin may {verb} {sv.key}")
 
     def _visible(self, p: Principal, sv: SkillVersion) -> bool:
-        if sv.org_id != p.org_id:
+        p = self.policy.directory.current(p)         # groups as they are now; None if they left
+        if p is None or sv.org_id != p.org_id:
             return False
         if sv.visibility is Visibility.ORG:
             return True

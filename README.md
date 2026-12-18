@@ -36,7 +36,7 @@ Python 3.11 or later. The core has no dependencies.
 
 ```bash
 python3 demo.py                                  # narrated 9-scene walkthrough (offline, deterministic)
-python3 -m unittest discover -s tests -v         # 128 tests (10 more need the optional extras)
+python3 -m unittest discover -s tests -v         # 151 tests (10 more need the optional extras)
 COUNSEL_TRANSPORT=http python3 -m unittest discover -s tests   # the same suite over Streamable HTTP + OAuth 2.1
 COUNSEL_TRANSPORT=inprocess python3 -m unittest discover -s tests   # ...and in-process, as the browser runs it
 python3 redteam.py -v                            # adversarial suite: 20 attacks, prevented vs detected
@@ -49,7 +49,7 @@ delivery). See `requirements-integrations.txt`, then:
 
 ```bash
 .venv/bin/python demo_integrations.py            # Act 1: a skill is delivered. Act 2: a skill is governed
-.venv/bin/python -m unittest discover -s tests   # all 138 tests
+.venv/bin/python -m unittest discover -s tests   # all 161 tests
 ```
 
 ## What it shows
@@ -64,7 +64,7 @@ delivery). See `requirements-integrations.txt`, then:
 | A new skill version cites sources less well | Blocked from release automatically |
 | The model cites the right document but changes what it says | Each cited claim is checked against the source text; invented amounts, dates and statements are marked unsupported before the lawyer reads them |
 | The model changes underneath a published skill | The gateway still holds, and re-running the gate catches the new behaviour |
-| An incident | A firm-wide kill switch on the gateway pauses every tool call until an admin releases it |
+| An incident | A firm-wide kill switch on the gateway pauses every tool call for that firm until one of its admins releases it; both are audited. A contract review in progress pauses and loses nothing |
 
 ## Inside
 
@@ -77,7 +77,7 @@ delivery). See `requirements-integrations.txt`, then:
 | Memory | `counsel_ext/memory.py` | User, org and matter scopes; PII, client-fact, destination and poisoning guards; expiry; inspect and forget |
 | Claim check | `counsel_ext/claims.py` | Each cited sentence against its source: every fact present, most words present |
 | Adversarial suite | `counsel_ext/redteam.py` | 20 attacks mapped to the OWASP Top 10 for LLM applications |
-| Portfolio review | `counsel_ext/workflow.py` | Plan, approval, batches, review queue, escalation, budgets, walls re-checked per batch, JSON checkpoints |
+| Portfolio review | `counsel_ext/workflow.py` | Plan, approval, batches, review queue, escalation, budgets, walls re-checked per batch, sealed checkpoints |
 | Playground | `counsel_ext/playground.py`, `inprocess.py` | The browser challenge: MCP in-process, goals judged from what actually happened |
 | Audit | `counsel_ext/audit.py` | Hash-chained; ids and digests, never content |
 | Integrations | `integrations/` | hall-monitor run-time governance; vigilant-engine delivery |

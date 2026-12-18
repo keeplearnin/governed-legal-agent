@@ -234,6 +234,10 @@ def wf(action: str, args: dict[str, Any] | str | None = None) -> str:
             engine.resume(who, run)
         elif action == "budget":
             engine.raise_budget(who, run, max_tool_calls=run.budget.max_tool_calls + 30)
+        elif action == "firm_stop":
+            w.gateway.kill_switch.engage(who, args.get("reason") or "incident drill from the console")
+        elif action == "firm_release":
+            w.gateway.kill_switch.release(who)
         elif action == "wall":
             screened = w.directory.matters["M-004"].screened
             screened.symmetric_difference_update({"alice"})
@@ -252,6 +256,7 @@ def wf(action: str, args: dict[str, Any] | str | None = None) -> str:
         "batches": run.batches, "batch_size": run.batch_size, "budget": vars(run.budget),
         "documents": len(run.tasks), "done": sum(t.status == "done" for t in run.tasks),
         "failed": sum(t.status == "failed" for t in run.tasks),
+        "firm_stop": w.gateway.kill_switch.status(ORG) is not None,
         "alice_walled": "alice" in w.directory.matters["M-004"].screened,
         "items": [{**vars(i), "open": i.open, "title": titles.get(i.doc_id, "")} for i in run.items],
         "events": run.events[-40:], "audit": f"{why}",

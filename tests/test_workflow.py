@@ -13,6 +13,8 @@ from counsel_ext.workflow import (ContractReviewWorkflow, Run, State, WorkflowEr
 
 
 class Base(unittest.TestCase):
+    before_restart = 0                                   # audit entries written by an earlier process
+
     def setUp(self):
         self.w = build_world()
         publish_contract_review(self.w)
@@ -31,8 +33,18 @@ class Base(unittest.TestCase):
         for it in list(run.open_items):
             self.wf.decide(who or self.alice, run, it.item_id, "accept")
 
+    def restarted(self, run) -> Run:
+        """A new process: everything in memory is rebuilt; the checkpoints and the audit log remain."""
+        self.before_restart = len(self.w.audit)
+        store, audit = self.wf.checkpoints, self.w.audit
+        self.w.close()
+        self.w = build_world(audit=audit)
+        publish_contract_review(self.w)
+        self.wf = ContractReviewWorkflow(self.w, store)
+        return self.wf.load(self.w.user("alice"), run.run_id)
+
     def fetched(self):
-        return [e for e in self.w.audit._events if e.action == "tool.call" and e.resource == "docvault.get_document"
+        return [e for e in self.w.audit._events[self.before_restart:] if e.action == "tool.call" and e.resource == "docvault.get_document"
                 and e.details.get("matter") == "M-004"]
 
 
@@ -169,12 +181,7 @@ class Durability(Base):
     def test_a_run_resumes_from_json_in_a_new_process_without_rereading(self):
         run = self.started(batch_size=8)
         self.wf.run_until_checkpoint(run)
-        saved = run.seal()
-        self.w.close()
-        self.w = build_world()                           # "a new process"
-        publish_contract_review(self.w)
-        self.wf = ContractReviewWorkflow(self.w)
-        run = Run.unseal(saved)
+        run = self.restarted(run)
         done = [t.doc_id for t in run.tasks if t.status == "done"]
         self.decide_all(run, self.w.user("alice"))
         self.wf.run_until_checkpoint(run)
@@ -208,12 +215,7 @@ class ReviewFixes(Base):
     def test_a_restarted_run_relearns_the_matter_and_reads_every_document(self):
         run = self.started(batch_size=8)
         self.wf.run_until_checkpoint(run)
-        saved = run.seal()
-        self.w.close()
-        self.w = build_world()
-        publish_contract_review(self.w)
-        self.wf = ContractReviewWorkflow(self.w)
-        run = Run.unseal(saved)
+        run = self.restarted(run)
         for _ in range(6):
             self.decide_all(run, self.w.user("alice"))
             self.wf.run_until_checkpoint(run)

@@ -186,7 +186,8 @@ class MemoryStore:
         mine = (it.scope is Scope.USER and it.owner == p.user_id) or (
             it.scope is Scope.MATTER and it.created_by == p.user_id
             and self.pe.directory.can_access_matter(p, it.owner)[0])
-        if not (mine or p.has(Role.SECURITY_ADMIN) or (it.scope is Scope.ORG and p.has(Role.ORG_ADMIN))):
+        if not (mine or self.pe.has_role(p, Role.SECURITY_ADMIN)
+                or (it.scope is Scope.ORG and self.pe.has_role(p, Role.ORG_ADMIN))):
             raise PermissionDenied("cannot delete this memory")
         self._tombstone(it)
         self.audit.record(org_id=p.org_id, actor=p.user_id, action="memory.forget", resource=item_id,

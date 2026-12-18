@@ -38,6 +38,8 @@ RBAC: dict[str, set[Role]] = {
     "memory.org.approve": {Role.ORG_ADMIN},
     "memory.admin.purge": {Role.SECURITY_ADMIN},
     "memory.admin.configure": {Role.ORG_ADMIN, Role.SECURITY_ADMIN},
+    "killswitch.engage": {Role.ORG_ADMIN, Role.SECURITY_ADMIN},
+    "killswitch.release": {Role.ORG_ADMIN, Role.SECURITY_ADMIN},
     "audit.read": {Role.SECURITY_ADMIN, Role.ORG_ADMIN},
 }
 
@@ -48,16 +50,26 @@ class PolicyEngine:
         self.audit = audit
 
     def check(self, p: Principal, action: str, resource: str, *, org_id: str | None = None) -> Decision:
+        # Roles come from the directory now, not from the session: someone who left the firm, or
+        # lost a role, loses it on the next check.
+        current = self.directory.current(p)
         if org_id is not None and org_id != p.org_id:
             d = Decision(False, "cross-tenant action")
+        elif current is None:
+            d = Decision(False, f"{p.user_id} is not a current user of {p.org_id}")
         elif action in RBAC:
-            ok = bool(RBAC[action] & set(p.roles))
+            ok = bool(RBAC[action] & set(current.roles))
             d = Decision(ok, "role ok" if ok else f"requires one of {sorted(r.value for r in RBAC[action])}")
         else:
             d = Decision(False, f"unknown action {action} (deny by default)")
         self.audit.record(org_id=p.org_id, actor=p.user_id, action=action, resource=resource,
                           decision="allow" if d else "deny", reason=d.reason)
         return d
+
+    def has_role(self, p: Principal, role: Role) -> bool:
+        """The role as the firm records it now, not as the session remembers it."""
+        current = self.directory.current(p)
+        return current is not None and role in current.roles
 
     def require(self, p: Principal, action: str, resource: str, **kw) -> None:
         d = self.check(p, action, resource, **kw)

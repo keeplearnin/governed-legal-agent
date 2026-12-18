@@ -35,6 +35,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable
 
 from .audit import AuditLog, digest
+from .killswitch import KillSwitch
 from .mcp_client import MCPError, StdioMCPClient
 from .policy import PolicyEngine
 from .tenancy import NO_ACCESS, Principal
@@ -141,16 +142,14 @@ class TokenVault:
 
 
 class Gateway:
-    def __init__(self, policy: PolicyEngine, vault: TokenVault, *, calls_per_minute: int = 120,
-                 kill_switch: Any | None = None) -> None:
+    def __init__(self, policy: PolicyEngine, vault: TokenVault, *, calls_per_minute: int = 120) -> None:
         self.policy = policy
         self.audit: AuditLog = policy.audit
         self.vault = vault
         self.calls_per_minute = calls_per_minute
         self.connectors: dict[tuple[str, str], Connector] = {}
         self._calls: dict[tuple[str, str], deque[float]] = defaultdict(deque)
-        # Optional firm-wide stop (counsel_ext.adapters.KillSwitch). Checked before any connector work.
-        self.kill_switch = kill_switch
+        self.kill_switch = KillSwitch(policy)      # always on; the first check of every call
 
     # ---- admin ---------------------------------------------------------------
     def install_connector(self, admin: Principal, connector_id: str, command: list[str] | None = None,
@@ -225,12 +224,11 @@ class Gateway:
             return ToolOutcome(False, f"Tool call denied by policy: {said}", error=said, checks=checks,
                                denied_by=check)
 
-        ks = self.kill_switch
-        if ks is not None and getattr(ks, "engaged", False):
-            return deny("kill switch", f"firm-wide stop: {getattr(ks, 'reason', 'engaged') or 'engaged'}",
+        stop = self.kill_switch.status(p.org_id)
+        if stop is not None:
+            return deny("kill switch", f"firm-wide stop by {stop.engaged_by}: {stop.reason}",
                         public="firm-wide stop is engaged; tool use is paused")
-        if ks is not None:
-            passed("kill switch", "not engaged")
+        passed("kill switch", "not engaged")
 
         conn = self.connectors.get((p.org_id, cid))
         if conn is None or not conn.enabled:

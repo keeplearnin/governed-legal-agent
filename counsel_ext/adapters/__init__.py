@@ -5,15 +5,12 @@ implements these protocols and feeds the same Directory + MCP gateway the protot
 """
 from .dms import DocumentSystemAdapter, MatterDocument, mcp_tool_contract
 from .identity import IdentityAdapter, MatterRecord, StaticIdentityAdapter, UserRecord, apply_identity
-from .runtime import KillSwitch, ProductionConfig
 
 __all__ = [
     "DocumentSystemAdapter",
     "IdentityAdapter",
-    "KillSwitch",
     "MatterDocument",
     "MatterRecord",
-    "ProductionConfig",
     "StaticIdentityAdapter",
     "UserRecord",
     "apply_identity",

@@ -88,11 +88,11 @@ class World:
 
 
 def build_world(*, planner=None, connect_docvault: bool = True, approve_tools: bool = True,
-                now=None, transport: str | None = None) -> World:
+                now=None, transport: str | None = None, audit: AuditLog | None = None) -> World:
     """transport: "stdio" (default), "http" (Streamable HTTP + OAuth 2.1) or "inprocess"
     (same messages, no subprocess: the browser playground). The
     COUNSEL_TRANSPORT environment variable sets the default, so the whole suite can run
-    over either one."""
+    over either one. `audit`: carry the log over, as a restarted service would."""
     transport = transport or os.environ.get("COUNSEL_TRANSPORT", "stdio")
     d = Directory()
     for p in [
@@ -119,7 +119,7 @@ def build_world(*, planner=None, connect_docvault: bool = True, approve_tools: b
                               *((f"D-{n}", "M-004") for n in range(301, 325))]:
         d.file_document(doc_id, matter_id)
 
-    audit = AuditLog()
+    audit = audit if audit is not None else AuditLog()      # an empty log is falsy
     policy = PolicyEngine(d, audit)
     vault = TokenVault()
     gateway = Gateway(policy, vault)

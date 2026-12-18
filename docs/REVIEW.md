@@ -86,3 +86,21 @@ First cut toward a real firm deployment. See `docs/PRODUCTION.md`.
 | 24 | Medium | **Kill switch lived only in the hall-monitor integration story.** | Core `KillSwitch` on the gateway, checked before any connector call. |
 | 25 | Low | **No CI; browser bundle could drift from package code.** | GitHub Actions: unittest (stdio + inprocess), redteam, `docs/py` diff. |
 
+## Follow-up, 2026-12-18 (review of the production foundation)
+
+Findings 22-25 were checked by trying to defeat them. The gateway change held; the rest had gaps.
+Each was reproduced before it was fixed. Tests: `tests/test_production.py`.
+
+| # | Severity | Finding | Fix |
+|---|---|---|---|
+| 26 | High | **A leaver kept their access.** `apply_identity` said it replaced the firm's records but only added to them, so a removed user could still open matters and an unfiled document stayed filed. A document filed under a matter listed later crashed the sync half-way. | `Directory.replace_org` validates everything, then swaps the firm's records in one step. An empty or inconsistent sync changes nothing. One firm's sync cannot take another firm's ids. |
+| 27 | High | **Anyone could work the kill switch.** It took a name, not a user: an associate engaged it, another firm's admin released it, and nothing was logged. | Engage and release take a signed-in user, need an admin role, act only on that user's firm, and are audited, refusals included. |
+| 28 | High | **The kill switch was not connected**, so nothing would have stopped. When it was, one firm's stop hit every firm. | Every gateway has one, and it is the first check of every call. Stops are per firm. |
+| 29 | Medium | **A stop damaged a contract review.** The batch in progress was marked failed and not retried. A revoked tool did the same. | The run pauses and unread documents stay pending. Only a refusal about one document goes to the lawyer. |
+| 30 | High | **The checkpoint key fell back to one published in this repository**, with no warning. A run forged with it loaded as approved. `require_sealed_checkpoints` existed but nothing read it. | No default key. A store on disk refuses to start without a key of 32 bytes or more. The unused setting and the unsealed loader are gone. |
+| 31 | Medium | **An older sealed checkpoint could be replayed**, undoing an admin's stop. | Each save raises a revision that the audit log records. An older copy is refused. |
+| 32 | Medium | **A session kept its old roles and groups** after the firm changed them. | Roles, groups and membership are read from the directory on every check. |
+| 33 | Low | **CI skipped HTTP + OAuth and the optional integrations**, and its bundle check missed `servers/`, `delivery/` and new files. | All run on every push. The bundle is rebuilt and compared. |
+
+Still open: the kill switch and directory live in one process, the checkpoint store's revision check
+is not atomic across processes, and a partial identity export would remove real users.

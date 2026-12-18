@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Protocol
 
+from ..audit import AuditLog
 from ..tenancy import Directory, Matter, Principal, Role
 
 
@@ -46,18 +47,31 @@ _ROLE = {
 }
 
 
-def apply_identity(directory: Directory, adapter: IdentityAdapter, org_id: str) -> None:
-    """Replace org users/matters/filing in `directory` from the adapter (idempotent sync)."""
-    for u in adapter.list_users(org_id):
-        roles = frozenset(_ROLE[r] for r in u.roles if r in _ROLE) or frozenset({Role.MEMBER})
-        directory.add_user(Principal(u.user_id, u.org_id, roles=roles, groups=u.groups))
-    for m in adapter.list_matters(org_id):
-        directory.add_matter(Matter(
-            matter_id=m.matter_id, org_id=m.org_id, client=m.client,
-            restricted=m.restricted, members=set(m.members), screened=set(m.screened),
-        ))
+def apply_identity(directory: Directory, adapter: IdentityAdapter, org_id: str, *,
+                   audit: AuditLog | None = None) -> dict[str, list[str]]:
+    """Replace the firm's users, matters, walls and filing with what the adapter reports.
+
+    A leaver, a closed matter or an unfiled document disappears on the next sync, and open
+    sessions lose access with it. A sync that is empty or inconsistent raises and changes
+    nothing. Returns the ids that were removed.
+    """
+    users = [Principal(u.user_id, u.org_id, groups=u.groups,       # an unknown role grants nothing
+                       roles=frozenset(_ROLE[r] for r in u.roles if r in _ROLE) or frozenset({Role.MEMBER}))
+             for u in adapter.list_users(org_id)]
+    records = adapter.list_matters(org_id)
+    documents: dict[str, str] = {}
+    for m in records:
         for doc_id, matter_id in m.documents.items():
-            directory.file_document(doc_id, matter_id)
+            if documents.setdefault(doc_id, matter_id) != matter_id:
+                raise ValueError(f"{doc_id} is filed under both {documents[doc_id]} and {matter_id}")
+    removed = directory.replace_org(org_id, users, [
+        Matter(matter_id=m.matter_id, org_id=m.org_id, client=m.client, restricted=m.restricted,
+               members=set(m.members), screened=set(m.screened)) for m in records], documents)
+    if audit is not None:
+        audit.record(org_id=org_id, actor="identity-sync", action="directory.sync", resource=f"org:{org_id}",
+                     decision="info", users=len(users), matters=len(records), documents=len(documents),
+                     removed=removed)
+    return removed
 
 
 @dataclass

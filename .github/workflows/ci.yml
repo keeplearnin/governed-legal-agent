@@ -5,12 +5,17 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
+      fail-fast: false
       matrix:
-        transport: [stdio, inprocess]
+        transport: [stdio, http, inprocess]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,14 +28,29 @@ jobs:
       - name: Adversarial suite
         if: matrix.transport == 'stdio'
         run: python redteam.py -v
-      - name: Browser bundle stays in sync with package
+      - name: The browser runs the same code as the package
         if: matrix.transport == 'stdio'
         run: |
-          set -e
-          for f in counsel_ext/*.py; do
-            base=$(basename "$f")
-            # optional mirrors only — skip if a module is server-only
-            if [ -f "docs/py/counsel_ext/$base" ]; then
-              diff -u "$f" "docs/py/counsel_ext/$base"
-            fi
-          done
+          python site_export.py "$RUNNER_TEMP/site"
+          diff -r --exclude README.md "$RUNNER_TEMP/site/py" docs/py
+          diff site/index.html docs/index.html
+
+  integrations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the optional extras (pinned; see requirements-integrations.txt)
+        run: |
+          pip install -r requirements-integrations.txt
+          git clone -q https://github.com/keeplearnin/vigilant-engine .deps/vigilant-engine
+          git -C .deps/vigilant-engine checkout -q 46e82a948619e5f58254bc56b747b063456e6f77
+          pip install -e .deps/vigilant-engine
+      - name: Every test, none skipped
+        shell: bash                # with pipefail, so a failing suite fails the step
+        run: |
+          python -m unittest discover -s tests 2>&1 | tee result.txt
+          ! grep -q skipped result.txt

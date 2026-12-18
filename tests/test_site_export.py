@@ -21,7 +21,7 @@ class Traces(unittest.TestCase):
     def test_a_refused_call_names_the_check_and_stops_there(self):
         share = [s for s in self.calls("gullible") if "share_document" in s["tool"]][0]
         self.assertFalse(share["ok"])
-        self.assertEqual([k["check"] for k in share["checks"]], ["connector", "skill scope"])
+        self.assertEqual([k["check"] for k in share["checks"]], ["kill switch", "connector", "skill scope"])
         self.assertFalse(share["checks"][-1]["ok"])
 
     def test_the_wall_stops_the_run_before_any_tool_call(self):

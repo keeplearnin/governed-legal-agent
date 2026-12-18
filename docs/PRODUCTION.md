@@ -6,10 +6,10 @@ Architecture (functional + technical): [`ARCHITECTURE.md`](ARCHITECTURE.md). Dia
 ## Done in-repo (foundation)
 
 - Writes require digest-bound `confirm` only — no `user_confirmed` boolean
-- Portfolio-review checkpoints seal with HMAC (`Run.seal` / `Run.unseal`, `COUNSEL_CHECKPOINT_KEY`)
-- Core `KillSwitch` on the gateway (firm-wide stop before any connector call)
-- Adapter contracts: `counsel_ext/adapters/` (identity sync, DMS tool surface, runtime config)
-- CI: unit tests (stdio + in-process), red team, `docs/py` drift check
+- Portfolio-review checkpoints are sealed with HMAC and versioned (`CheckpointStore`); edited, forged and out-of-date copies are refused, and there is no default key
+- `KillSwitch` on every gateway: per firm, admin-only, audited, checked before any connector call
+- Adapter contracts: `counsel_ext/adapters/` (identity sync, DMS tool surface). No real IdP or DMS is connected yet; the sync runs on fixture data
+- CI: unit tests (stdio, HTTP + OAuth, in-process, and with the optional integrations), red team, browser bundle check
 
 ## Next (needs firm systems)
 
@@ -23,7 +23,7 @@ Architecture (functional + technical): [`ARCHITECTURE.md`](ARCHITECTURE.md). Dia
 
 | Variable | Purpose |
 |---|---|
-| `COUNSEL_CHECKPOINT_KEY` | Server-held HMAC key for workflow checkpoints (required in production) |
+| `COUNSEL_CHECKPOINT_KEY` | Server-held HMAC key for workflow checkpoints (32 bytes or more; a store on disk will not start without it) |
 | `COUNSEL_TRANSPORT` | `stdio` (default), `http`, or `inprocess` |
 
-Do not load unsealed `Run.to_json()` payloads from clients. Do not log raw connector results before the result filter.
+Runs are read back only through `ContractReviewWorkflow.load`; never accept a run from a client. Do not log raw connector results before the result filter.
