@@ -1,6 +1,7 @@
 # Toward a real deployment
 
 This repository is a reference extensibility layer. To put client matters on it, build in this order.
+Architecture (functional + technical): [`ARCHITECTURE.md`](ARCHITECTURE.md). Diagram: [`architecture.svg`](architecture.svg).
 
 ## Done in-repo (foundation)
 

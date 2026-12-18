@@ -19,6 +19,9 @@ the platform ran, in order, and the reason for each decision.
 
 ![Architecture](docs/architecture.svg)
 
+Functional and technical architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Deployment path: [`docs/PRODUCTION.md`](docs/PRODUCTION.md).
+
 ## Why
 
 Lawyers will only use an AI assistant if it can't leak one client's information into another
