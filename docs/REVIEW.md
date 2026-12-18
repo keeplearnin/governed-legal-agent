@@ -22,3 +22,14 @@ saved to memory and then re-read in every later conversation. Memory writes now 
 What the review changed in the story: the "gullible model" demo used to show the gateway
 blocking an exfiltration at run time. The gate now also catches it, if the evals are re-run
 when the model changes. That is the trigger the eval module's docstring already names.
+
+## Follow-up, 2026-12-18 (matter-bound document ids)
+
+A second pass found that the post-filter alone does not protect get-by-id or writes when the
+DMS is untrusted. Each finding has a regression in `DocumentsAreBoundToTheActiveMatter` and a
+red-team case.
+
+| # | Severity | Finding | Fix |
+|---|---|---|---|
+| 10 | High | **Cross-matter share.** With `share_document` approved, a user active on M-001 could share M-002's board memo (`D-201`). The write already happened at the DMS before any post-filter. | The gateway records document ids only from post-filtered in-matter results. Get/share of an unknown id is refused **before** `call_tool`. |
+| 11 | High | **Get-by-id left the boundary.** Fetching `D-201` while on M-001 returned a filtered error to the model, but DocVault had already served the body (`ok` stayed true). | Same pre-call bind. A post-filter block is now `ok=False` and an audited deny. |

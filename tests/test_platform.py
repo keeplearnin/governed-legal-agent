@@ -176,6 +176,7 @@ class GatewayTests(WorldCase):
     def test_write_tools_require_user_confirmation(self):
         self.w.gateway.approve_tool(self.u("carol"), "docvault", "share_document", risk="write")
         tools = SKILL_TOOLS | {"docvault.share_document"}
+        self.call("docvault__search_documents", {"query": "shipment", "matter_id": "M-001"})
         args = {"doc_id": "D-101", "recipient": "client@acme.example"}
         self.assertIn("confirmation", self.call("docvault__share_document", args, tools=tools).error)
         confirmed = self.call("docvault__share_document", args, tools=tools, confirmed=True)
@@ -195,16 +196,20 @@ class GatewayTests(WorldCase):
         self.assertTrue(out.ok)
         self.assertEqual({r["matter_id"] for r in out.data["results"]}, {"M-001"})
         self.assertTrue(any(f.startswith("filtered_") for f in out.flags))
+        # Unknown ids are refused before the DMS — post-filter alone would be too late for writes.
         doc = self.call("docvault__get_document", {"doc_id": "D-201"})
-        self.assertIn("blocked_out_of_matter_document", doc.flags)
+        self.assertFalse(doc.ok)
+        self.assertIn("not known to belong to matter M-001", doc.error)
         self.assertNotIn("30% premium", doc.content)
 
     def test_injection_is_flagged_and_wrapped_as_untrusted(self):
+        self.call("docvault__search_documents", {"query": "shipment delay email", "matter_id": "M-001"})
         out = self.call("docvault__get_document", {"doc_id": "D-103"})
         self.assertIn("prompt_injection_suspected", out.flags)
         self.assertTrue(out.content.startswith("<untrusted_tool_output"))
 
     def test_rug_pull_revokes_approval(self):
+        self.w.gateway.remember_documents(ORG, "M-001", ["D-101"])
         self.assertTrue(self.call("docvault__get_document", {"doc_id": "D-101"}).ok)
         self.w.gateway.reconnect(ORG, "docvault", env={**os.environ, "DOCVAULT_RUG_PULL": "1"})
         out = self.call("docvault__search_documents", {"query": "deposition", "matter_id": "M-001"})
@@ -213,6 +218,7 @@ class GatewayTests(WorldCase):
         self.assertTrue(self.call("docvault__get_document", {"doc_id": "D-101"}).ok)   # unchanged tool still OK
 
     def test_rate_limit(self):
+        self.w.gateway.remember_documents(ORG, "M-001", ["D-101"])
         self.w.gateway.calls_per_minute = 2
         self.call("docvault__get_document", {"doc_id": "D-101"})
         self.call("docvault__get_document", {"doc_id": "D-101"})
