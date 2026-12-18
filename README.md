@@ -61,7 +61,7 @@ delivery). See `requirements-integrations.txt`, then:
 | A new skill version cites sources less well | Blocked from release automatically |
 | The model cites the right document but changes what it says | Each cited claim is checked against the source text; invented amounts, dates and statements are marked unsupported before the lawyer reads them |
 | The model changes underneath a published skill | The gateway still holds, and re-running the gate catches the new behaviour |
-| An incident | A firm-wide stop takes effect immediately; restarting it needs a signature |
+| An incident | A firm-wide kill switch on the gateway pauses every tool call until an admin releases it |
 
 ## Inside
 
@@ -80,6 +80,8 @@ delivery). See `requirements-integrations.txt`, then:
 | Integrations | `integrations/` | hall-monitor run-time governance; vigilant-engine delivery |
 
 `docs/REVIEW.md` lists what a code review found and how each finding was fixed and tested.
+`docs/PRODUCTION.md` is the path from this reference to a firm deployment (adapters, sealed
+checkpoints, kill switch, CI).
 
 ## What is mocked
 

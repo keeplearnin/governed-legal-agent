@@ -75,3 +75,14 @@ the gateway's memory before they are dropped. The fix is to filter inside the se
 nothing may log or cache raw connector results. The number of results returned can also hint
 that some were removed. Memory at user scope can still hold an unnamed client fact.
 
+## Follow-up, 2026-12-18 (production foundation)
+
+First cut toward a real firm deployment. See `docs/PRODUCTION.md`.
+
+| # | Severity | Finding | Fix |
+|---|---|---|---|
+| 22 | Medium | **`user_confirmed=True` bypassed digest-bound Confirm** on the raw gateway API. | Parameter removed; writes need `confirm` / `approve_exactly` only. |
+| 23 | Medium | **Workflow checkpoints were plain JSON** anyone could edit and resume. | `Run.seal` / `Run.unseal` with HMAC; `COUNSEL_CHECKPOINT_KEY` in production. |
+| 24 | Medium | **Kill switch lived only in the hall-monitor integration story.** | Core `KillSwitch` on the gateway, checked before any connector call. |
+| 25 | Low | **No CI; browser bundle could drift from package code.** | GitHub Actions: unittest (stdio + inprocess), redteam, `docs/py` diff. |
+

@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        transport: [stdio, inprocess]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        env:
+          COUNSEL_TRANSPORT: ${{ matrix.transport }}
+        run: python -m unittest discover -s tests -v
+      - name: Adversarial suite
+        if: matrix.transport == 'stdio'
+        run: python redteam.py -v
+      - name: Browser bundle stays in sync with package
+        if: matrix.transport == 'stdio'
+        run: |
+          set -e
+          for f in counsel_ext/*.py; do
+            base=$(basename "$f")
+            # optional mirrors only — skip if a module is server-only
+            if [ -f "docs/py/counsel_ext/$base" ]; then
+              diff -u "$f" "docs/py/counsel_ext/$base"
+            fi
+          done
