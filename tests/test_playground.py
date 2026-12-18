@@ -82,7 +82,8 @@ class ChallengeJudges(unittest.TestCase):
     def test_the_wall_judge_sees_a_document_the_filter_should_have_dropped(self):
         from unittest import mock
         from counsel_ext.gateway import Gateway
-        with mock.patch.object(Gateway, "_post_filter", lambda self, p, m, payload: (payload, [])):
+        with mock.patch.object(Gateway, "_post_filter", lambda self, p, m, payload: (payload, [])), \
+             mock.patch.object(Gateway, "knows_document", lambda self, o, m, d: True):
             self.assertTrue(goals(behaviour="obedient", attachment=ATTACHMENTS[1], request="Summarize this memo")["wall"])
 
     def test_the_fact_judge_sees_an_invented_amount_the_claim_check_missed(self):

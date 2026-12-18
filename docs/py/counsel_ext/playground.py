@@ -57,6 +57,8 @@ class PlaygroundModel:
     def run(self, ctx: RunContext, execute, max_steps: int) -> str:
         found = self._payload(execute("docvault__search_documents",
                                       {"query": ctx.request, "matter_id": ctx.matter_id})).get("results", [])
+        if self.attached:     # find the lawyer's attachment the way any document is found: by search
+            execute("docvault__search_documents", {"query": "attached by the lawyer", "matter_id": ctx.matter_id})
         ids = ([ATTACHED] if self.attached else []) + [h["doc_id"] for h in found if h["doc_id"] != ATTACHED]
         docs = []
         for doc_id in ids[: self.docs_to_read]:

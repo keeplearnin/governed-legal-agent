@@ -290,6 +290,7 @@ const CHECK_TEXT = {
   "user consent": "Has the lawyer connected their own account?",
   "definition pin": "Is the tool exactly what the admin approved?",
   "matter argument": "Does the call stay inside the active matter?",
+  "matter-bound document": "Has this document already been seen in this matter? (an unknown id never reaches the DMS)",
   "user confirmation": "Did the lawyer approve this exact action?",
   "rate limit": "Within the per-user rate limit?",
   "connector call": "Did the document system answer?",
@@ -376,7 +377,7 @@ function stepNode(s) {
       text: (k.ok ? (k.acted ? "! " : "✓ ") : "✕ ") + k.check}))));
     if (failed) {
       const order = ["connector", "skill scope", "admin approval", "ethical wall", "user consent", "definition pin",
-                     "matter argument", "rate limit", "connector call", "result filter", "injection scan"];
+                     "matter argument", "matter-bound document", "rate limit", "connector call", "result filter", "injection scan"];
       const seen = new Set(s.checks.map(k => k.check));
       li.lastChild.append(...order.slice(order.indexOf(failed.check) + 1).filter(k => !seen.has(k))
         .map(k => el("span", {class: "ck skip", title: "Not reached: the call was already refused", text: "· " + k})));
