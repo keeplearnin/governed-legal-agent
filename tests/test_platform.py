@@ -155,8 +155,10 @@ class Gate(unittest.TestCase):
 # --------------------------------------------------------------------------- gateway
 class GatewayTests(WorldCase):
     def call(self, tool, args, who="alice", tools=None, confirmed=False, matter="M-001"):
+        from counsel_ext.gateway import approve_exactly, from_model_name
+        confirm = approve_exactly((from_model_name(tool) if "__" in tool else tool, args)) if confirmed else None
         return self.w.gateway.call(self.u(who), skill_key="t@1", skill_tools=frozenset(tools or SKILL_TOOLS),
-                                   matter_id=matter, tool_name=tool, args=args, user_confirmed=confirmed)
+                                   matter_id=matter, tool_name=tool, args=args, confirm=confirm)
 
     def test_only_permitted_tools_are_visible_to_the_model(self):
         specs = self.w.gateway.tool_specs_for(self.u("alice"),
