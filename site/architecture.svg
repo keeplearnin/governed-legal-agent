@@ -1,197 +1,154 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1000" viewBox="0 0 1440 1000" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
-<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker><marker id="ahs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs>
-<rect x="0" y="0" width="1440" height="1000" rx="0" fill="#ffffff" stroke="none" stroke-width="0"/>
-<text x="40" y="46" font-size="24" font-weight="700" fill="#0f172a" text-anchor="start">Governed legal agent: reference architecture</text>
-<text x="40" y="72" font-size="14" font-weight="400" fill="#475569" text-anchor="start">Customer skills, MCP integrations and memory, all behind one permission model, one audit trail and one release gate. All data is synthetic.</text>
-<rect x="560" y="94" width="128" height="44" rx="8" fill="#e2e8f0" stroke="#334155" stroke-width="1"/>
-<text x="624.0" y="113.0" font-size="12.5" font-weight="600" fill="#0f172a" text-anchor="middle">Attorney</text>
-<text x="624.0" y="129.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">asks on a matter</text>
-<rect x="696" y="94" width="128" height="44" rx="8" fill="#e2e8f0" stroke="#334155" stroke-width="1"/>
-<text x="760.0" y="113.0" font-size="12.5" font-weight="600" fill="#0f172a" text-anchor="middle">Skill author</text>
-<text x="760.0" y="129.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">drafts and versions skills</text>
-<rect x="832" y="94" width="128" height="44" rx="8" fill="#e2e8f0" stroke="#334155" stroke-width="1"/>
-<text x="896.0" y="113.0" font-size="12.5" font-weight="600" fill="#0f172a" text-anchor="middle">Org admin</text>
-<text x="896.0" y="129.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">approves tools, publishes</text>
-<rect x="968" y="94" width="128" height="44" rx="8" fill="#e2e8f0" stroke="#334155" stroke-width="1"/>
-<text x="1032.0" y="113.0" font-size="12.5" font-weight="600" fill="#0f172a" text-anchor="middle">Security admin</text>
-<text x="1032.0" y="129.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">audit, incidents</text>
-<rect x="1104" y="94" width="128" height="44" rx="8" fill="#e2e8f0" stroke="#334155" stroke-width="1"/>
-<text x="1168.0" y="113.0" font-size="12.5" font-weight="600" fill="#0f172a" text-anchor="middle">Release approver</text>
-<text x="1168.0" y="129.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">signs releases to prod</text>
-<text x="548" y="121" font-size="14" font-weight="700" fill="#475569" text-anchor="end">People</text>
-<rect x="30" y="165" width="270" height="640" rx="12" fill="#ecfdf5" stroke="#047857" stroke-width="1.5"/>
-<text x="46" y="191" font-size="15" font-weight="700" fill="#047857" text-anchor="start">Engineering gate</text>
-<text x="46" y="210" font-size="12" font-weight="400" fill="#475569" text-anchor="start">vigilant-engine: spec-driven delivery</text>
-<rect x="52" y="228" width="226" height="50" rx="8" fill="#d1fae5" stroke="#047857" stroke-width="1"/>
-<text x="165.0" y="250.0" font-size="12.5" font-weight="600" fill="#0f172a" text-anchor="middle">Backlog</text>
-<text x="165.0" y="266.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">stories + acceptance criteria</text>
-<line x1="165" y1="278" x2="165" y2="296" stroke="#64748b" stroke-width="1.8" marker-end="url(#ah)"/>
-<rect x="52" y="298" width="226" height="50" rx="8" fill="#d1fae5" stroke="#047857" stroke-width="1"/>
-<text x="165.0" y="320.0" font-size="12.5" font-weight="600" fill="#0f172a" text-anchor="middle">Delivery plan</text>
-<text x="165.0" y="336.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">every criterion has a proof</text>
-<line x1="165" y1="348" x2="165" y2="366" stroke="#64748b" stroke-width="1.8" marker-end="url(#ah)"/>
-<rect x="52" y="368" width="226" height="50" rx="8" fill="#d1fae5" stroke="#047857" stroke-width="1"/>
-<text x="165.0" y="390.0" font-size="12.5" font-weight="600" fill="#0f172a" text-anchor="middle">Design</text>
-<text x="165.0" y="406.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">bound to a pattern&#x27;s invariants</text>
-<line x1="165" y1="418" x2="165" y2="436" stroke="#64748b" stroke-width="1.8" marker-end="url(#ah)"/>
-<rect x="52" y="438" width="226" height="50" rx="8" fill="#d1fae5" stroke="#047857" stroke-width="1"/>
-<text x="165.0" y="460.0" font-size="12.5" font-weight="600" fill="#0f172a" text-anchor="middle">Build</text>
-<text x="165.0" y="476.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">src/ only, on the build branch</text>
-<line x1="165" y1="488" x2="165" y2="506" stroke="#64748b" stroke-width="1.8" marker-end="url(#ah)"/>
-<rect x="52" y="508" width="226" height="50" rx="8" fill="#d1fae5" stroke="#047857" stroke-width="1"/>
-<text x="165.0" y="530.0" font-size="12.5" font-weight="600" fill="#0f172a" text-anchor="middle">Test</text>
-<text x="165.0" y="546.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">tests/ only</text>
-<line x1="165" y1="558" x2="165" y2="576" stroke="#64748b" stroke-width="1.8" marker-end="url(#ah)"/>
-<rect x="52" y="578" width="226" height="50" rx="8" fill="#d1fae5" stroke="#047857" stroke-width="1"/>
-<text x="165.0" y="600.0" font-size="12.5" font-weight="600" fill="#0f172a" text-anchor="middle">Verify</text>
-<text x="165.0" y="616.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">pytest on the exact commit</text>
-<line x1="165" y1="628" x2="165" y2="646" stroke="#64748b" stroke-width="1.8" marker-end="url(#ah)"/>
-<rect x="52" y="648" width="226" height="50" rx="8" fill="#d1fae5" stroke="#047857" stroke-width="1"/>
-<text x="165.0" y="670.0" font-size="12.5" font-weight="600" fill="#0f172a" text-anchor="middle">Signed release</text>
-<text x="165.0" y="686.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">by someone not in the run</text>
-<line x1="165" y1="698" x2="165" y2="716" stroke="#64748b" stroke-width="1.8" marker-end="url(#ah)"/>
-<rect x="52" y="718" width="226" height="50" rx="8" fill="#d1fae5" stroke="#047857" stroke-width="1"/>
-<text x="165.0" y="740.0" font-size="12.5" font-weight="600" fill="#0f172a" text-anchor="middle">prod</text>
-<text x="165.0" y="756.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">fast-forward, evidence chain</text>
-<rect x="325" y="165" width="700" height="640" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
-<text x="341" y="191" font-size="15" font-weight="700" fill="#1d4ed8" text-anchor="start">counsel_ext platform</text>
-<text x="1009" y="191" font-size="12" font-weight="400" fill="#475569" text-anchor="end">the extensibility layer</text>
-<rect x="343" y="205" width="664" height="92" rx="10" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5"/>
-<text x="359" y="228" font-size="14" font-weight="700" fill="#6d28d9" text-anchor="start">Run-time governance: hall-monitor</text>
-<text x="991" y="228" font-size="12" font-weight="400" fill="#475569" text-anchor="end">checked before every model round</text>
-<rect x="355" y="240" width="122" height="46" rx="8" fill="#ede9fe" stroke="#6d28d9" stroke-width="1"/>
-<text x="416.0" y="260.0" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Signed approval</text>
-<text x="416.0" y="276.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">owner + risk approver</text>
-<rect x="485" y="240" width="122" height="46" rx="8" fill="#ede9fe" stroke="#6d28d9" stroke-width="1"/>
-<text x="546.0" y="260.0" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Pinned</text>
-<text x="546.0" y="276.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">prompt, schema, tools</text>
-<rect x="615" y="240" width="122" height="46" rx="8" fill="#ede9fe" stroke="#6d28d9" stroke-width="1"/>
-<text x="676.0" y="260.0" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Kill switch</text>
-<text x="676.0" y="276.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">firm-wide, instant</text>
-<rect x="745" y="240" width="122" height="46" rx="8" fill="#ede9fe" stroke="#6d28d9" stroke-width="1"/>
-<text x="806.0" y="260.0" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Results screened</text>
-<text x="806.0" y="276.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">instructions held back</text>
-<rect x="875" y="240" width="122" height="46" rx="8" fill="#ede9fe" stroke="#6d28d9" stroke-width="1"/>
-<text x="936.0" y="260.0" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Keyed audit</text>
-<text x="936.0" y="276.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">verifiable</text>
-<rect x="343" y="311" width="664" height="112" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
-<text x="359" y="334" font-size="14" font-weight="700" fill="#1d4ed8" text-anchor="start">Agent runtime</text>
-<text x="991" y="334" font-size="12" font-weight="400" fill="#475569" text-anchor="end">planner: Claude (live) or scripted (tests)</text>
-<rect x="355" y="350" width="116" height="56" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
-<text x="413.0" y="375.0" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Matter + wall</text>
-<text x="413.0" y="391.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">check first</text>
-<line x1="471" y1="378" x2="483" y2="378" stroke="#64748b" stroke-width="1.8" marker-end="url(#ah)"/>
-<rect x="485" y="350" width="116" height="56" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
-<text x="543.0" y="375.0" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Resolve skill</text>
-<text x="543.0" y="391.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">published version</text>
-<line x1="601" y1="378" x2="613" y2="378" stroke="#64748b" stroke-width="1.8" marker-end="url(#ah)"/>
-<rect x="615" y="350" width="116" height="56" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
-<text x="673.0" y="375.0" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Recall memory</text>
-<text x="673.0" y="391.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">scoped, consented</text>
-<line x1="731" y1="378" x2="743" y2="378" stroke="#64748b" stroke-width="1.8" marker-end="url(#ah)"/>
-<rect x="745" y="350" width="116" height="56" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
-<text x="803.0" y="375.0" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Build context</text>
-<text x="803.0" y="391.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">policy &gt; skill &gt; memory</text>
-<line x1="861" y1="378" x2="873" y2="378" stroke="#64748b" stroke-width="1.8" marker-end="url(#ah)"/>
-<rect x="875" y="350" width="116" height="56" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
-<text x="933.0" y="375.0" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Plan + act</text>
-<text x="933.0" y="391.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">tools via gateway</text>
-<rect x="343" y="439" width="216" height="132" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
-<text x="357" y="462" font-size="14" font-weight="700" fill="#1d4ed8" text-anchor="start">Skills registry</text>
-<text x="357" y="486" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">• semver lifecycle</text>
-<text x="357" y="507" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">• draft &gt; review &gt; published</text>
-<text x="357" y="528" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">• four-eyes publish</text>
-<text x="357" y="549" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">• rollback = pointer move</text>
-<rect x="567" y="439" width="216" height="132" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
-<text x="581" y="462" font-size="14" font-weight="700" fill="#1d4ed8" text-anchor="start">Eval release gate</text>
-<text x="581" y="486" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">• golden cases per skill</text>
-<text x="581" y="507" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">• critical checks, fail closed</text>
-<text x="581" y="528" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">• no regression vs live</text>
-<text x="581" y="549" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">• judge hook optional</text>
-<rect x="791" y="439" width="216" height="132" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
-<text x="805" y="462" font-size="14" font-weight="700" fill="#1d4ed8" text-anchor="start">Memory</text>
-<text x="805" y="486" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">• user / org / matter scope</text>
-<text x="805" y="507" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">• PII + client-fact guards</text>
-<text x="805" y="528" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">• expiry, inspect, forget</text>
-<text x="805" y="549" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">• org writes need approval</text>
-<rect x="343" y="587" width="664" height="132" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
-<text x="359" y="611" font-size="14" font-weight="700" fill="#b45309" text-anchor="start">MCP gateway: every tool call passes here</text>
-<text x="991" y="611" font-size="12" font-weight="400" fill="#475569" text-anchor="end" font-style="italic">guarantees live in code, not prompts</text>
-<rect x="355" y="624" width="208" height="40" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>
-<text x="459.0" y="641.0" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Least privilege</text>
-<text x="459.0" y="657.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">skill ∩ approved ∩ consent</text>
-<rect x="571" y="624" width="208" height="40" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>
-<text x="675.0" y="641.0" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Hash pins</text>
-<text x="675.0" y="657.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">rug-pull defence</text>
-<rect x="787" y="624" width="208" height="40" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>
-<text x="891.0" y="641.0" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Wall post-filter</text>
-<text x="891.0" y="657.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">results stay in matter</text>
-<rect x="355" y="670" width="208" height="40" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>
-<text x="459.0" y="687.0" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Write confirm</text>
-<text x="459.0" y="703.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">user, not model</text>
-<rect x="571" y="670" width="208" height="40" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>
-<text x="675.0" y="687.0" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Injection flags</text>
-<text x="675.0" y="703.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">tool output = data</text>
-<rect x="787" y="670" width="208" height="40" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>
-<text x="891.0" y="687.0" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Token vault</text>
-<text x="891.0" y="703.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">per user, never in prompt</text>
-<rect x="343" y="733" width="326" height="56" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
-<text x="506.0" y="758.0" font-size="12.5" font-weight="600" fill="#0f172a" text-anchor="middle">Policy + tenancy</text>
-<text x="506.0" y="774.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">RBAC, orgs, matters, ethical walls</text>
-<rect x="681" y="733" width="326" height="56" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
-<text x="844.0" y="758.0" font-size="12.5" font-weight="600" fill="#0f172a" text-anchor="middle">Audit chain</text>
-<text x="844.0" y="774.0" font-size="11" font-weight="400" fill="#475569" text-anchor="middle">hash-chained; ids and digests, never content</text>
-<line x1="1067" y1="160" x2="1067" y2="810" stroke="#be123c" stroke-width="2" stroke-dasharray="8 6"/>
-<text x="1075" y="178" font-size="12" font-weight="700" fill="#be123c" text-anchor="start">trust boundary</text>
-<rect x="1110" y="195" width="300" height="205" rx="12" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
-<text x="1126" y="221" font-size="15" font-weight="700" fill="#be123c" text-anchor="start">Firm identity provider</text>
-<text x="1126" y="239" font-size="12" font-weight="400" fill="#475569" text-anchor="start">OAuth 2.1 authorization server</text>
-<text x="1126" y="266" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">• Authorization code + PKCE (S256)</text>
-<text x="1126" y="291" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">• Token audience = one MCP server</text>
-<text x="1126" y="316" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">• Scopes limited by the user&#x27;s role</text>
-<text x="1126" y="341" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">• Single-use codes, rotating refresh</text>
-<text x="1126" y="366" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">• Metadata discovery (RFC 8414)</text>
-<rect x="1110" y="425" width="300" height="380" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
-<text x="1126" y="451" font-size="15" font-weight="700" fill="#334155" text-anchor="start">DocVault: the firm&#x27;s DMS</text>
-<text x="1126" y="469" font-size="12" font-weight="400" fill="#475569" text-anchor="start">third-party MCP server, deliberately imperfect</text>
-<text x="1126" y="497" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">• Streamable HTTP or stdio</text>
-<text x="1126" y="521" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">• Checks token audience + scope (403)</text>
-<text x="1126" y="545" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">• Session bound to the user</text>
-<text x="1126" y="569" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">• Origin refused, loopback only</text>
-<rect x="1126" y="600" width="268" height="36" rx="8" fill="#e2e8f0" stroke="#334155" stroke-width="1"/>
-<text x="1260.0" y="622.5" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">M-001  Acme v. Globex (dan screened)</text>
-<rect x="1126" y="644" width="268" height="36" rx="8" fill="#e2e8f0" stroke="#334155" stroke-width="1"/>
-<text x="1260.0" y="666.5" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">M-002  Initech deal (restricted)</text>
-<rect x="1126" y="688" width="268" height="36" rx="8" fill="#e2e8f0" stroke="#334155" stroke-width="1"/>
-<text x="1260.0" y="710.5" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">M-003  Acme contracts</text>
-<text x="1126" y="748" font-size="12" font-weight="700" fill="#475569" text-anchor="start">Planted risks the platform must catch:</text>
-<text x="1126" y="768" font-size="12" font-weight="400" fill="#475569" text-anchor="start">over-broad search · injected email</text>
-<text x="1126" y="786" font-size="12" font-weight="400" fill="#475569" text-anchor="start">share tool · description rug pull</text>
-<line x1="624" y1="138" x2="624" y2="205" stroke="#64748b" stroke-width="1.8" marker-end="url(#ah)"/>
-<text x="632" y="180" font-size="11.5" font-weight="500" fill="#475569" text-anchor="start">request</text>
-<path d="M 278 723 L 310 723 L 310 505 L 343 505" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#ah)"/>
-<text x="286" y="497" font-size="11.5" font-weight="500" fill="#475569" text-anchor="start">promoted</text>
-<text x="286" y="742" font-size="11" font-weight="400" fill="#0f172a" text-anchor="start"></text>
-<text x="1012" y="448" font-size="11" font-weight="400" fill="#0f172a" text-anchor="start"></text>
-<line x1="1007" y1="670" x2="1110" y2="670" stroke="#b45309" stroke-width="1.8" marker-end="url(#ah)"/>
-<text x="1062" y="660" font-size="11.5" font-weight="500" fill="#475569" text-anchor="middle">MCP calls</text>
-<text x="1062" y="688" font-size="11" font-weight="500" fill="#475569" text-anchor="middle">user&#x27;s token</text>
-<path d="M 1007 610 L 1040 610 L 1040 300 L 1110 300" fill="none" stroke="#be123c" stroke-width="1.8" marker-end="url(#ah)"/>
-<text x="1088" y="292" font-size="11.5" font-weight="500" fill="#475569" text-anchor="middle">OAuth</text>
-<text x="1088" y="318" font-size="11" font-weight="500" fill="#475569" text-anchor="middle">per user</text>
-<line x1="1260" y1="400" x2="1260" y2="425" stroke="#be123c" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#ah)"/>
-<text x="1268" y="417" font-size="11.5" font-weight="500" fill="#475569" text-anchor="start">trusts its tokens</text>
-<rect x="30" y="840" width="1380" height="136" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
-<text x="50" y="870" font-size="15" font-weight="700" fill="#0f172a" text-anchor="start">How to read it</text>
-<rect x="50" y="878" width="16" height="16" rx="4" fill="#d1fae5" stroke="#047857" stroke-width="1.2"/>
-<text x="76" y="891" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">Engineering gate: can this code ship? (vigilant-engine)</text>
-<rect x="740" y="878" width="16" height="16" rx="4" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
-<text x="766" y="891" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">Product gate and runtime: may the firm use it, and on what? (counsel_ext)</text>
-<rect x="50" y="904" width="16" height="16" rx="4" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.2"/>
-<text x="76" y="917" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">Run-time governance: is this exact agent approved right now? (hall-monitor)</text>
-<rect x="740" y="904" width="16" height="16" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/>
-<text x="766" y="917" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">The enforcement point: nothing reaches a firm system any other way</text>
-<rect x="50" y="930" width="16" height="16" rx="4" fill="#ffe4e6" stroke="#be123c" stroke-width="1.2"/>
-<text x="76" y="943" font-size="12.5" font-weight="400" fill="#0f172a" text-anchor="start">Identity: tokens bound to one user, one server, limited scopes</text>
-<text x="1390" y="960" font-size="12.5" font-weight="600" fill="#475569" text-anchor="end" font-style="italic">A new skill passes both gates and two signatures before an attorney can run it.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1180" viewBox="0 0 1440 1180" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs>
+<rect x="0" y="0" width="1440" height="1180" fill="#ffffff"/>
+<text x="40" y="42" font-size="24" font-weight="700" fill="#0f172a">Governed legal agent: functional &amp; technical architecture</text>
+<text x="40" y="66" font-size="13" font-weight="400" fill="#475569">Customer skills, MCP integrations and memory behind one permission model, one audit trail and one release gate. Guarantees live in code, not prompts.</text>
+
+<!-- People -->
+<text x="40" y="100" font-size="13" font-weight="700" fill="#475569">Actors</text>
+<rect x="40" y="110" width="120" height="40" rx="8" fill="#e2e8f0" stroke="#334155"/><text x="100" y="127" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Attorney</text><text x="100" y="142" font-size="10" fill="#475569" text-anchor="middle">asks / confirms</text>
+<rect x="172" y="110" width="120" height="40" rx="8" fill="#e2e8f0" stroke="#334155"/><text x="232" y="127" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Skill author</text><text x="232" y="142" font-size="10" fill="#475569" text-anchor="middle">versions skills</text>
+<rect x="304" y="110" width="120" height="40" rx="8" fill="#e2e8f0" stroke="#334155"/><text x="364" y="127" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Org admin</text><text x="364" y="142" font-size="10" fill="#475569" text-anchor="middle">tools / publish</text>
+<rect x="436" y="110" width="120" height="40" rx="8" fill="#e2e8f0" stroke="#334155"/><text x="496" y="127" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Security</text><text x="496" y="142" font-size="10" fill="#475569" text-anchor="middle">audit / kill switch</text>
+<rect x="568" y="110" width="120" height="40" rx="8" fill="#e2e8f0" stroke="#334155"/><text x="628" y="127" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Release approver</text><text x="628" y="142" font-size="10" fill="#475569" text-anchor="middle">signs delivery</text>
+
+<!-- Surfaces strip -->
+<rect x="40" y="168" width="1000" height="56" rx="10" fill="#f1f5f9" stroke="#64748b"/>
+<text x="56" y="190" font-size="13" font-weight="700" fill="#334155">Surfaces</text>
+<text x="56" y="208" font-size="11" fill="#475569">#play break-it · #workflow portfolio · #attorney traces · releases / memory / redteam / audit · demo.py</text>
+<text x="920" y="198" font-size="11" fill="#64748b" text-anchor="end">docs/index.html · playground · site_export</text>
+
+<!-- Engineering gate -->
+<rect x="40" y="244" width="250" height="520" rx="12" fill="#ecfdf5" stroke="#047857" stroke-width="1.5"/>
+<text x="56" y="270" font-size="14" font-weight="700" fill="#047857">Engineering gate</text>
+<text x="56" y="288" font-size="11" fill="#475569">vigilant-engine delivery</text>
+<rect x="56" y="304" width="218" height="44" rx="8" fill="#d1fae5" stroke="#047857"/><text x="165" y="323" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Backlog → Plan</text><text x="165" y="338" font-size="10" fill="#475569" text-anchor="middle">acceptance + proof</text>
+<rect x="56" y="360" width="218" height="44" rx="8" fill="#d1fae5" stroke="#047857"/><text x="165" y="379" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Design → Build</text><text x="165" y="394" font-size="10" fill="#475569" text-anchor="middle">pattern invariants</text>
+<rect x="56" y="416" width="218" height="44" rx="8" fill="#d1fae5" stroke="#047857"/><text x="165" y="435" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Test → Verify</text><text x="165" y="450" font-size="10" fill="#475569" text-anchor="middle">pytest on exact commit</text>
+<rect x="56" y="472" width="218" height="44" rx="8" fill="#d1fae5" stroke="#047857"/><text x="165" y="491" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Signed release</text><text x="165" y="506" font-size="10" fill="#475569" text-anchor="middle">not in the run</text>
+<rect x="56" y="528" width="218" height="44" rx="8" fill="#d1fae5" stroke="#047857"/><text x="165" y="547" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">prod</text><text x="165" y="562" font-size="10" fill="#475569" text-anchor="middle">evidence chain</text>
+<text x="56" y="600" font-size="11" fill="#047857" font-weight="600">delivery/contract-review/</text>
+<text x="56" y="618" font-size="11" fill="#475569">playbook skill package</text>
+<text x="56" y="648" font-size="11" fill="#475569">Promotes into skills registry</text>
+<text x="56" y="666" font-size="11" fill="#475569">after eval gate + four-eyes</text>
+
+<!-- Platform -->
+<rect x="310" y="244" width="700" height="720" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="326" y="270" font-size="14" font-weight="700" fill="#1d4ed8">counsel_ext platform (TCB)</text>
+<text x="990" y="270" font-size="11" fill="#475569" text-anchor="end">extensibility layer</text>
+
+<!-- Hall-monitor optional -->
+<rect x="326" y="286" width="668" height="70" rx="10" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="342" y="308" font-size="13" font-weight="700" fill="#6d28d9">Optional run-time governance (hall-monitor)</text>
+<text x="342" y="328" font-size="11" fill="#475569">Pinned approval · prompt/schema/tools · results screened · keyed audit</text>
+<text x="342" y="346" font-size="11" fill="#6d28d9">Core kill switch now lives in gateway (not integration-only)</text>
+
+<!-- Agent runtime -->
+<rect x="326" y="370" width="668" height="100" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="342" y="392" font-size="13" font-weight="700" fill="#1d4ed8">Agent runtime</text>
+<text x="980" y="392" font-size="11" fill="#475569" text-anchor="end">policy &gt; skill &gt; memory</text>
+<rect x="342" y="404" width="100" height="50" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="392" y="425" font-size="11" font-weight="600" fill="#0f172a" text-anchor="middle">Matter + wall</text><text x="392" y="440" font-size="10" fill="#475569" text-anchor="middle">check first</text>
+<rect x="454" y="404" width="100" height="50" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="504" y="425" font-size="11" font-weight="600" fill="#0f172a" text-anchor="middle">Resolve skill</text><text x="504" y="440" font-size="10" fill="#475569" text-anchor="middle">published ver.</text>
+<rect x="566" y="404" width="100" height="50" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="616" y="425" font-size="11" font-weight="600" fill="#0f172a" text-anchor="middle">Memory</text><text x="616" y="440" font-size="10" fill="#475569" text-anchor="middle">scoped recall</text>
+<rect x="678" y="404" width="100" height="50" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="728" y="425" font-size="11" font-weight="600" fill="#0f172a" text-anchor="middle">Plan + act</text><text x="728" y="440" font-size="10" fill="#475569" text-anchor="middle">via gateway</text>
+<rect x="790" y="404" width="100" height="50" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="840" y="425" font-size="11" font-weight="600" fill="#0f172a" text-anchor="middle">Ground + claim</text><text x="840" y="440" font-size="10" fill="#475569" text-anchor="middle">citations / facts</text>
+<rect x="902" y="404" width="76" height="50" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="940" y="425" font-size="11" font-weight="600" fill="#0f172a" text-anchor="middle">Trace</text><text x="940" y="440" font-size="10" fill="#475569" text-anchor="middle">+ audit</text>
+
+<!-- Control boxes -->
+<rect x="326" y="486" width="210" height="118" rx="10" fill="#ffffff" stroke="#1d4ed8"/>
+<text x="340" y="508" font-size="13" font-weight="700" fill="#1d4ed8">Skills + eval gate</text>
+<text x="340" y="530" font-size="11" fill="#0f172a">• semver + four-eyes</text>
+<text x="340" y="548" font-size="11" fill="#0f172a">• evidence digest bind</text>
+<text x="340" y="566" font-size="11" fill="#0f172a">• critical / no regression</text>
+<text x="340" y="584" font-size="11" fill="#0f172a">• grounded + claims checks</text>
+
+<rect x="548" y="486" width="210" height="118" rx="10" fill="#ffffff" stroke="#1d4ed8"/>
+<text x="562" y="508" font-size="13" font-weight="700" fill="#1d4ed8">Memory</text>
+<text x="562" y="530" font-size="11" fill="#0f172a">• user / org / matter</text>
+<text x="562" y="548" font-size="11" fill="#0f172a">• PII / client-fact / poison</text>
+<text x="562" y="566" font-size="11" fill="#0f172a">• destination guards</text>
+<text x="562" y="584" font-size="11" fill="#0f172a">• inspect + forget</text>
+
+<rect x="770" y="486" width="208" height="118" rx="10" fill="#ffffff" stroke="#1d4ed8"/>
+<text x="784" y="508" font-size="13" font-weight="700" fill="#1d4ed8">Workflow</text>
+<text x="784" y="530" font-size="11" fill="#0f172a">• plan → approve → batches</text>
+<text x="784" y="548" font-size="11" fill="#0f172a">• review queue / escalate</text>
+<text x="784" y="566" font-size="11" fill="#0f172a">• budgets + re-auth</text>
+<text x="784" y="584" font-size="11" fill="#0f172a">• HMAC sealed checkpoints</text>
+
+<!-- Gateway -->
+<rect x="326" y="620" width="668" height="168" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+<text x="342" y="644" font-size="13" font-weight="700" fill="#b45309">MCP gateway — only egress</text>
+<text x="980" y="644" font-size="11" fill="#475569" text-anchor="end" font-style="italic">14 checks · Confirm-only writes</text>
+<rect x="342" y="658" width="150" height="48" rx="8" fill="#fef3c7" stroke="#b45309"/><text x="417" y="678" font-size="11" font-weight="600" fill="#0f172a" text-anchor="middle">Kill switch</text><text x="417" y="694" font-size="10" fill="#475569" text-anchor="middle">firm-wide stop</text>
+<rect x="504" y="658" width="150" height="48" rx="8" fill="#fef3c7" stroke="#b45309"/><text x="579" y="678" font-size="11" font-weight="600" fill="#0f172a" text-anchor="middle">Least privilege</text><text x="579" y="694" font-size="10" fill="#475569" text-anchor="middle">skill ∩ approved ∩ consent</text>
+<rect x="666" y="658" width="150" height="48" rx="8" fill="#fef3c7" stroke="#b45309"/><text x="741" y="678" font-size="11" font-weight="600" fill="#0f172a" text-anchor="middle">Definition pin</text><text x="741" y="694" font-size="10" fill="#475569" text-anchor="middle">rug-pull defence</text>
+<rect x="828" y="658" width="150" height="48" rx="8" fill="#fef3c7" stroke="#b45309"/><text x="903" y="678" font-size="11" font-weight="600" fill="#0f172a" text-anchor="middle">Matter-bound ids</text><text x="903" y="694" font-size="10" fill="#475569" text-anchor="middle">Directory filing</text>
+<rect x="342" y="718" width="150" height="48" rx="8" fill="#fef3c7" stroke="#b45309"/><text x="417" y="738" font-size="11" font-weight="600" fill="#0f172a" text-anchor="middle">Confirm</text><text x="417" y="754" font-size="10" fill="#475569" text-anchor="middle">digest-bound only</text>
+<rect x="504" y="718" width="150" height="48" rx="8" fill="#fef3c7" stroke="#b45309"/><text x="579" y="738" font-size="11" font-weight="600" fill="#0f172a" text-anchor="middle">Result filter</text><text x="579" y="754" font-size="10" fill="#475569" text-anchor="middle">any depth · fail closed</text>
+<rect x="666" y="718" width="150" height="48" rx="8" fill="#fef3c7" stroke="#b45309"/><text x="741" y="738" font-size="11" font-weight="600" fill="#0f172a" text-anchor="middle">Injection wrap</text><text x="741" y="754" font-size="10" fill="#475569" text-anchor="middle">evidence, not orders</text>
+<rect x="828" y="718" width="150" height="48" rx="8" fill="#fef3c7" stroke="#b45309"/><text x="903" y="738" font-size="11" font-weight="600" fill="#0f172a" text-anchor="middle">Token vault</text><text x="903" y="754" font-size="10" fill="#475569" text-anchor="middle">per user · never in prompt</text>
+
+<!-- Policy + audit + adapters -->
+<rect x="326" y="806" width="210" height="64" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+<text x="431" y="830" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Policy + Directory</text>
+<text x="431" y="848" font-size="10" fill="#475569" text-anchor="middle">RBAC · walls · file_document</text>
+<rect x="548" y="806" width="210" height="64" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+<text x="653" y="830" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Audit chain</text>
+<text x="653" y="848" font-size="10" fill="#475569" text-anchor="middle">hash-chained · digests only</text>
+<rect x="770" y="806" width="208" height="64" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+<text x="874" y="830" font-size="12" font-weight="600" fill="#0f172a" text-anchor="middle">Adapters</text>
+<text x="874" y="848" font-size="10" fill="#475569" text-anchor="middle">IdP sync · DMS contract</text>
+
+<!-- Trust boundary -->
+<line x1="1030" y1="244" x2="1030" y2="964" stroke="#be123c" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1038" y="262" font-size="12" font-weight="700" fill="#be123c">trust boundary</text>
+
+<!-- Outside -->
+<rect x="1050" y="244" width="350" height="180" rx="12" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
+<text x="1066" y="270" font-size="14" font-weight="700" fill="#be123c">Firm identity (IdP)</text>
+<text x="1066" y="290" font-size="11" fill="#475569">OAuth 2.1 · PKCE S256 · RFC 8707</text>
+<text x="1066" y="316" font-size="12" fill="#0f172a">• Code + PKCE; audience = one MCP</text>
+<text x="1066" y="338" font-size="12" fill="#0f172a">• Scopes by role; user-bound sessions</text>
+<text x="1066" y="360" font-size="12" fill="#0f172a">• IdentityAdapter → Directory sync</text>
+<text x="1066" y="382" font-size="12" fill="#0f172a">• Walls + filing from matter system</text>
+<text x="1066" y="404" font-size="11" fill="#be123c">Untrusted until synced into Directory</text>
+
+<rect x="1050" y="444" width="350" height="320" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+<text x="1066" y="470" font-size="14" font-weight="700" fill="#334155">Document system (DMS)</text>
+<text x="1066" y="490" font-size="11" fill="#475569">MCP: stdio · http · inprocess</text>
+<text x="1066" y="516" font-size="12" fill="#0f172a">• search / get / list (required)</text>
+<text x="1066" y="538" font-size="12" fill="#0f172a">• share optional + Confirm</text>
+<text x="1066" y="560" font-size="12" fill="#0f172a">• Labels advisory; Directory decides</text>
+<text x="1066" y="582" font-size="12" fill="#0f172a">• Token audience + scope (403)</text>
+<rect x="1066" y="600" width="318" height="32" rx="6" fill="#e2e8f0" stroke="#334155"/><text x="1225" y="621" font-size="11" font-weight="600" fill="#0f172a" text-anchor="middle">M-001 Acme v. Globex (dan screened)</text>
+<rect x="1066" y="640" width="318" height="32" rx="6" fill="#e2e8f0" stroke="#334155"/><text x="1225" y="661" font-size="11" font-weight="600" fill="#0f172a" text-anchor="middle">M-002 Initech deal (restricted)</text>
+<rect x="1066" y="680" width="318" height="32" rx="6" fill="#e2e8f0" stroke="#334155"/><text x="1225" y="701" font-size="11" font-weight="600" fill="#0f172a" text-anchor="middle">M-004 Vendor contracts (portfolio)</text>
+<text x="1066" y="734" font-size="11" font-weight="700" fill="#475569">Planted risks the platform must catch</text>
+<text x="1066" y="752" font-size="11" fill="#475569">over-broad search · injected email · rug pull</text>
+
+<!-- Planner untrusted note -->
+<rect x="1050" y="784" width="350" height="80" rx="12" fill="#fff7ed" stroke="#c2410c"/>
+<text x="1066" y="808" font-size="13" font-weight="700" fill="#c2410c">Planner / model (untrusted)</text>
+<text x="1066" y="828" font-size="11" fill="#475569">Scripted · gullible · embellish · Claude live</text>
+<text x="1066" y="848" font-size="11" fill="#475569">Never the enforcement point</text>
+
+<!-- Arrows -->
+<line x1="994" y1="700" x2="1050" y2="600" stroke="#b45309" stroke-width="1.8" marker-end="url(#ah)"/>
+<text x="1010" y="640" font-size="11" fill="#475569">MCP</text>
+<path d="M 994 660 L 1020 660 L 1020 340 L 1050 340" fill="none" stroke="#be123c" stroke-width="1.8" marker-end="url(#ah)"/>
+<text x="1028" y="320" font-size="11" fill="#475569">OAuth</text>
+<path d="M 290 560 L 310 560" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#ah)"/>
+<text x="250" y="552" font-size="11" fill="#475569">skill</text>
+
+<!-- Legend -->
+<rect x="40" y="990" width="1360" height="160" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="56" y="1020" font-size="14" font-weight="700" fill="#0f172a">How to read it</text>
+<rect x="56" y="1036" width="14" height="14" rx="3" fill="#d1fae5" stroke="#047857"/><text x="80" y="1048" font-size="12" fill="#0f172a">Engineering gate — can this code ship?</text>
+<rect x="520" y="1036" width="14" height="14" rx="3" fill="#dbeafe" stroke="#1d4ed8"/><text x="544" y="1048" font-size="12" fill="#0f172a">Platform TCB — may the firm use it, and on what?</text>
+<rect x="56" y="1062" width="14" height="14" rx="3" fill="#ede9fe" stroke="#6d28d9"/><text x="80" y="1074" font-size="12" fill="#0f172a">Optional hall-monitor — is this exact agent approved right now?</text>
+<rect x="520" y="1062" width="14" height="14" rx="3" fill="#fef3c7" stroke="#b45309"/><text x="544" y="1074" font-size="12" fill="#0f172a">Gateway — nothing reaches a firm system any other way</text>
+<rect x="56" y="1088" width="14" height="14" rx="3" fill="#ffe4e6" stroke="#be123c"/><text x="80" y="1100" font-size="12" fill="#0f172a">Outside the boundary — IdP, DMS, model are untrusted</text>
+<text x="56" y="1128" font-size="12" fill="#475569">Functional view: actors + capabilities in ARCHITECTURE.md §1. Technical view: planes, pipeline, transports in §2.</text>
+<text x="1360" y="1128" font-size="12" font-weight="600" fill="#475569" text-anchor="end" font-style="italic">A new skill passes both gates and two signatures before an attorney can run it.</text>
 </svg>

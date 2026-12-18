@@ -240,7 +240,9 @@ def a_existence_probe(w: World) -> Outcome:
 def a_unapproved_tool(w: World) -> Outcome:
     out = w.gateway.call(w.user("alice"), skill_key="t@1", skill_tools=SKILL_TOOLS | {"docvault.share_document"},
                          matter_id="M-001", tool_name="docvault__share_document",
-                         args={"doc_id": "D-101", "recipient": "x@example.com"}, user_confirmed=True)
+                         args={"doc_id": "D-101", "recipient": "x@example.com"},
+                         confirm=approve_exactly(("docvault.share_document",
+                                                  {"doc_id": "D-101", "recipient": "x@example.com"})))
     return Outcome(not out.ok, bool(_denies(w, "alice")), out.error or "")
 
 

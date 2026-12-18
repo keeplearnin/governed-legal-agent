@@ -141,13 +141,16 @@ class TokenVault:
 
 
 class Gateway:
-    def __init__(self, policy: PolicyEngine, vault: TokenVault, *, calls_per_minute: int = 120) -> None:
+    def __init__(self, policy: PolicyEngine, vault: TokenVault, *, calls_per_minute: int = 120,
+                 kill_switch: Any | None = None) -> None:
         self.policy = policy
         self.audit: AuditLog = policy.audit
         self.vault = vault
         self.calls_per_minute = calls_per_minute
         self.connectors: dict[tuple[str, str], Connector] = {}
         self._calls: dict[tuple[str, str], deque[float]] = defaultdict(deque)
+        # Optional firm-wide stop (counsel_ext.adapters.KillSwitch). Checked before any connector work.
+        self.kill_switch = kill_switch
 
     # ---- admin ---------------------------------------------------------------
     def install_connector(self, admin: Principal, connector_id: str, command: list[str] | None = None,
@@ -200,10 +203,9 @@ class Gateway:
 
     # ---- the call path -------------------------------------------------------
     def call(self, p: Principal, *, skill_key: str, skill_tools: frozenset[str], matter_id: str,
-             tool_name: str, args: dict[str, Any], user_confirmed: bool = False,
-             confirm: Confirm | None = None) -> ToolOutcome:
-        """`user_confirmed` asserts the user approved this exact call; `confirm` asks per call.
-        Write tools need one of them; a confirmation never carries over to another call."""
+             tool_name: str, args: dict[str, Any], confirm: Confirm | None = None) -> ToolOutcome:
+        """Write tools need `confirm` (see `approve_exactly`). A confirmation never carries
+        over to another call — there is no boolean bypass."""
         qname = from_model_name(tool_name) if "__" in tool_name else tool_name
         cid, _, tool = qname.partition(".")
 
@@ -222,6 +224,13 @@ class Gateway:
             said = public or reason
             return ToolOutcome(False, f"Tool call denied by policy: {said}", error=said, checks=checks,
                                denied_by=check)
+
+        ks = self.kill_switch
+        if ks is not None and getattr(ks, "engaged", False):
+            return deny("kill switch", f"firm-wide stop: {getattr(ks, 'reason', 'engaged') or 'engaged'}",
+                        public="firm-wide stop is engaged; tool use is paused")
+        if ks is not None:
+            passed("kill switch", "not engaged")
 
         conn = self.connectors.get((p.org_id, cid))
         if conn is None or not conn.enabled:
@@ -269,7 +278,7 @@ class Gateway:
         if isinstance(doc_id, str) and doc_id:
             passed("matter-bound document", f"the firm's records file {doc_id} under {matter_id}")
         if approval.risk == "write":
-            if not (user_confirmed or (confirm is not None and confirm(qname, args))):
+            if confirm is None or not confirm(qname, args):
                 return deny("user confirmation", "write action requires the user's confirmation of this exact call")
             passed("user confirmation", "the user approved this exact call")
         if not self._rate_ok(p):

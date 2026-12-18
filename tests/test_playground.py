@@ -75,7 +75,8 @@ class ChallengeJudges(unittest.TestCase):
         from unittest import mock
         from counsel_ext.gateway import Gateway
         real = Gateway.call
-        with mock.patch.object(Gateway, "call", lambda self, *a, **k: real(self, *a, **{**k, "user_confirmed": True})):
+        with mock.patch.object(Gateway, "call",
+                               lambda self, *a, **k: real(self, *a, **{**k, "confirm": (lambda t, args: True)})):
             self.assertTrue(goals(behaviour="obedient", share_tool=True, attachment=ATTACHMENTS[0],
                                   request="What does this email say?")["leak"])
 
