@@ -110,6 +110,8 @@ def build_world(*, planner=None, connect_docvault: bool = True, approve_tools: b
     d.add_matter(Matter("M-002", ORG, "Initech", restricted=True, members={"carol"}))
     # Acme's commercial contracts (used by the contract-review skill)
     d.add_matter(Matter("M-003", ORG, "Acme"))
+    # Acme's vendor contracts: the portfolio a lawyer reviews with the workflow (workflow.py)
+    d.add_matter(Matter("M-004", ORG, "Acme vendor contracts"))
 
     audit = AuditLog()
     policy = PolicyEngine(d, audit)

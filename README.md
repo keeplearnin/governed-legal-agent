@@ -9,6 +9,11 @@ model, one audit trail and one release gate. All the legal data in it is invente
 browser (Pyodide). Make the model obey a planted email, reach into a confidential deal, invent facts or poison
 memory: four goals, judged after every run by the platform's own code. Nothing leaves your browser.
 
+**[Review 24 contracts →](https://keeplearnin.github.io/governed-legal-agent/#workflow)** A long-running review
+with people in the loop. The lawyer approves the plan before anything is read; high-risk findings stop the line
+until a lawyer accepts, overrides (with a reason) or escalates them; access is re-checked every batch; an admin
+budget caps the run; it resumes after a restart without reading a finished contract twice.
+
 **[Watch it decide →](https://keeplearnin.github.io/governed-legal-agent/)** Recorded scenarios with every check
 the platform ran, in order, and the reason for each decision.
 
@@ -28,7 +33,7 @@ Python 3.11 or later. The core has no dependencies.
 
 ```bash
 python3 demo.py                                  # narrated 9-scene walkthrough (offline, deterministic)
-python3 -m unittest discover -s tests -v         # 91 tests (10 more need the optional extras)
+python3 -m unittest discover -s tests -v         # 117 tests (10 more need the optional extras)
 COUNSEL_TRANSPORT=http python3 -m unittest discover -s tests   # the same suite over Streamable HTTP + OAuth 2.1
 COUNSEL_TRANSPORT=inprocess python3 -m unittest discover -s tests   # ...and in-process, as the browser runs it
 python3 redteam.py -v                            # adversarial suite: 17 attacks, prevented vs detected
@@ -41,7 +46,7 @@ delivery). See `requirements-integrations.txt`, then:
 
 ```bash
 .venv/bin/python demo_integrations.py            # Act 1: a skill is delivered. Act 2: a skill is governed
-.venv/bin/python -m unittest discover -s tests   # all 101 tests
+.venv/bin/python -m unittest discover -s tests   # all 127 tests
 ```
 
 ## What it shows
@@ -69,6 +74,7 @@ delivery). See `requirements-integrations.txt`, then:
 | Memory | `counsel_ext/memory.py` | User, org and matter scopes; PII, client-fact, destination and poisoning guards; expiry; inspect and forget |
 | Claim check | `counsel_ext/claims.py` | Each cited sentence against its source: every fact present, most words present |
 | Adversarial suite | `counsel_ext/redteam.py` | 17 attacks mapped to the OWASP Top 10 for LLM applications |
+| Portfolio review | `counsel_ext/workflow.py` | Plan, approval, batches, review queue, escalation, budgets, walls re-checked per batch, JSON checkpoints |
 | Playground | `counsel_ext/playground.py`, `inprocess.py` | The browser challenge: MCP in-process, goals judged from what actually happened |
 | Audit | `counsel_ext/audit.py` | Hash-chained; ids and digests, never content |
 | Integrations | `integrations/` | hall-monitor run-time governance; vigilant-engine delivery |

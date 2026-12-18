@@ -128,6 +128,12 @@ class RemoteMCP(unittest.TestCase):
         with self.assertRaisesRegex(MCPError, "403 insufficient_scope"):
             c.call_tool("share_document", {"doc_id": "D-101", "recipient": "x@example.com"})
 
+    def test_a_tool_missing_from_the_scope_table_is_refused(self):
+        c = self.client(self.r.consent("alice"))
+        c.call_tool("list_documents", {"matter_id": "M-001"})          # mapped: docs:read is enough
+        with self.assertRaisesRegex(MCPError, "403 insufficient_scope"):  # unmapped: no scope opens it
+            c.call_tool("export_all_documents", {})
+
     def test_session_is_bound_to_its_user(self):
         alice, bob = self.r.consent("alice"), self.r.consent("bob")
         c = self.client(alice)

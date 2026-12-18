@@ -153,6 +153,29 @@ tr.tampered td{background:var(--badbg)}
 @media (max-width:1050px){.goals{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.goals{grid-template-columns:1fr}}
 @media (max-width:900px){.play{grid-template-columns:1fr}.pform{position:static}}
+/* workflow */
+.wf{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.wf-main,.wf-side{display:flex;flex-direction:column;gap:14px}
+.wf-bar,.wf-queue,.wf-admin,.wf-log,.wf-report{padding:16px}
+.wf-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.meter small{display:block}
+.bar{height:8px;border-radius:99px;background:var(--chip);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--navy);transition:width .3s}
+.bar i.warn{background:#c98000}.bar i.bad{background:var(--bad)}
+.wf-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.wf-actions select{font:13px var(--sans);padding:5px 8px;border:1px solid var(--line);border-radius:8px}
+.wf-msg{margin-top:10px;font-size:13.5px}
+.wf-msg .bad{color:var(--bad)}
+.qi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+.qi.high{border-left:4px solid var(--bad)}.qi.medium{border-left:4px solid #c98000}
+.qi .qh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.qi .quote{font-family:var(--serif);background:#fbfaf6;border-radius:6px;padding:6px 9px;margin:6px 0;font-size:14px}
+.qi.done{opacity:.6}
+.tl{list-style:none;margin:8px 0 0;padding:0;font-size:12.5px;max-height:520px;overflow:auto}
+.tl li{padding:5px 0;border-bottom:1px solid var(--line)}
+.tl b{font-weight:600}
+@media (max-width:980px){.wf{grid-template-columns:1fr}.meters{grid-template-columns:1fr}}
 footer{color:var(--mute);font-size:13px;text-align:center;padding:0 24px 40px}
 @media (max-width:1050px){.att{grid-template-columns:1fr 1fr}.scen{grid-column:1/-1;flex-direction:row;overflow-x:auto}.scen button{min-width:200px}}
 @media (max-width:760px){
@@ -179,6 +202,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 24px 40px}
     <nav role="tablist" aria-label="Views">
       <button role="tab" aria-selected="true" data-tab="attorney">Attorney</button>
       <button role="tab" aria-selected="false" data-tab="play">Try to break it</button>
+      <button role="tab" aria-selected="false" data-tab="workflow">Contract review</button>
       <button role="tab" aria-selected="false" data-tab="releases">Release gate</button>
       <button role="tab" aria-selected="false" data-tab="memory">Memory</button>
       <button role="tab" aria-selected="false" data-tab="redteam">Red team</button>
@@ -243,6 +267,36 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 24px 40px}
         <div class="card verdict" id="pverdict"><small>Run something to see the verdict.</small></div>
         <div class="card chat" id="pchat" hidden></div>
         <div class="card trace" id="ptrace" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="workflow" role="tabpanel" hidden>
+    <p class="lede">Long-running work with people in the loop. The agent reviews Acme's 24 vendor contracts against
+      the firm's playbook in batches. Nothing is read until the lawyer approves the plan; a high-risk finding stops
+      the line until a lawyer decides it; access is re-checked every batch; a budget caps the run. You play every role.
+      This runs the real code in your browser.</p>
+    <div class="wf">
+      <div class="wf-main">
+        <div class="card wf-bar">
+          <div class="wf-top">
+            <div><h2 id="wfTitle" style="margin:0">Review Acme's vendor contracts</h2>
+              <small>Matter M-004 · skill contract-review · lawyer: Alice</small></div>
+            <div id="wfState"></div>
+          </div>
+          <div class="meters" id="wfMeters"></div>
+          <div class="wf-actions" id="wfActions"></div>
+          <div class="wf-msg" id="wfMsg" role="status"></div>
+        </div>
+        <div class="card wf-queue"><div class="ch-head"><h3 style="margin:0">Review queue</h3><small id="wfQcount"></small></div>
+          <div id="wfQueue"><small>Start a run to see findings here.</small></div></div>
+        <div class="card wf-report" id="wfReport" hidden></div>
+      </div>
+      <div class="wf-side">
+        <div class="card wf-admin"><h3>Carol, firm admin</h3>
+          <small>Controls a lawyer running the review does not have.</small>
+          <div class="wf-actions" id="wfAdmin"></div></div>
+        <div class="card wf-log"><h3>Timeline</h3><ol id="wfLog" class="tl"></ol></div>
       </div>
     </div>
   </section>
@@ -525,6 +579,96 @@ form.addEventListener("submit", async ev => {
 });
 document.querySelector('nav button[data-tab="play"]').addEventListener("click", () => boot().catch(e => pstatus.textContent = e.message));
 fromHash();   // after every tab's handlers exist, so a #play link starts loading Python
+
+// ---- contract-review workflow, driven from the browser
+const STATE_TEXT = {planned: ["Planned: waiting for approval", "warn"], running: ["Running", "ok"],
+  awaiting_review: ["Paused for review", "warn"], budget_exceeded: ["Budget reached", "bad"], blocked: ["Blocked", "bad"],
+  stopped: ["Stopped by admin", "bad"], completed: ["Completed", "ok"]};
+let wfv = null;
+async function wf(action, args = {}) {
+  const msg = $("#wfMsg");
+  try {
+    if (!py) msg.textContent = "Loading Python in your browser (about 10 MB, once)…";
+    const p = await boot();
+    p.globals.set("wf_action", action); p.globals.set("wf_args", JSON.stringify(args));
+    const v = JSON.parse(p.runPython("playground.wf(wf_action, wf_args)"));
+    if (v.state) { wfv = v; drawWf(); }
+    msg.replaceChildren(v.error ? el("span", {class: "bad", text: "Refused: " + v.error})
+      : v.halt ? el("span", {text: "Why it paused: " + v.halt}) : "");
+  } catch (e) { msg.textContent = "Something went wrong: " + e.message; }
+}
+function meter(label, value, max, fmt = x => x) {
+  const pct = Math.min(100, Math.round(100 * value / Math.max(max, 1e-9)));
+  return el("div", {class: "meter"}, el("small", {text: `${label}: ${fmt(value)} of ${fmt(max)}`}),
+    el("div", {class: "bar"}, el("i", {class: pct >= 100 ? "bad" : pct > 80 ? "warn" : "", style: `width:${pct}%`})));
+}
+function drawWf() {
+  const v = wfv, [label, kind] = STATE_TEXT[v.state];
+  $("#wfState").replaceChildren(pill(label, kind));
+  $("#wfMeters").replaceChildren(meter("Documents reviewed", v.done, v.documents),
+    meter("Tool calls", v.budget.tool_calls, v.budget.max_tool_calls),
+    meter("Estimated model cost", v.budget.cost_usd, v.budget.max_cost_usd, x => "$" + x.toFixed(3)));
+  const acts = [];
+  if (v.state === "planned") acts.push(el("button", {class: "btn primary", text: "Approve the plan, as Alice", onclick: () => wf("approve")}));
+  if (v.state === "running") {
+    acts.push(el("button", {class: "btn primary", text: "Run to the next checkpoint", onclick: () => wf("checkpoint")}));
+    acts.push(el("button", {class: "btn", text: "Run one batch", onclick: () => wf("batch")}));
+  }
+  if (v.state !== "planned") acts.push(el("button", {class: "btn", text: "Start over", onclick: startWf}));
+  $("#wfActions").replaceChildren(...acts);
+  // queue: open first, high first
+  const items = [...v.items].sort((a, b) => (b.open - a.open) || ((a.severity === "high") ? -1 : 1) - ((b.severity === "high") ? -1 : 1));
+  const open = items.filter(i => i.open);
+  $("#wfQcount").textContent = `${open.length} open · ${items.length - open.length} decided`;
+  const q = $("#wfQueue"); q.replaceChildren();
+  if (open.some(i => i.severity === "medium" && !i.assigned_to))
+    q.append(el("button", {class: "btn", text: "Accept all medium-risk findings, as Alice", onclick: () => wf("accept_medium")}));
+  items.slice(0, 60).forEach(i => {
+    const who = i.assigned_to || "alice", name = who[0].toUpperCase() + who.slice(1);
+    const box = el("div", {class: `qi ${i.severity} ${i.open ? "" : "done"}`},
+      el("div", {class: "qh"}, el("b", {text: `${i.doc_id} · ${i.title.replace("Services Agreement — ", "")}`}),
+        pill(`${i.severity}${i.rule_id ? " · " + i.rule_id : ""} · ${i.kind.replaceAll("_", " ")}`, i.severity === "high" ? "bad" : "warn")),
+      el("div", {class: "d", text: i.detail}), i.quote ? el("div", {class: "quote", text: `“${i.quote}”`}) : null);
+    if (i.open) {
+      const row = el("div", {class: "wf-actions"});
+      if (i.assigned_to) row.append(el("small", {text: `Escalated to ${name}.`}));
+      row.append(el("button", {class: "btn", text: `Accept, as ${name}`, onclick: () => wf("decide", {item: i.item_id, decision: "accept", as: who})}),
+        el("button", {class: "btn", text: `Override, as ${name}`, onclick: () => {
+          const reason = prompt("Why is this acceptable? (an override needs a reason)"); if (reason !== null) wf("decide", {item: i.item_id, decision: "override", reason, as: who}); }}));
+      if (!i.assigned_to) row.append(el("button", {class: "btn", text: "Escalate to Bob (partner)", onclick: () => wf("decide", {item: i.item_id, decision: "escalate", assign_to: "bob"})}));
+      box.append(row);
+    } else box.append(el("small", {text: `${i.decision === "override" ? "Overridden" : "Accepted"} by ${i.decided_by}${i.reason ? ": " + i.reason : ""}`}));
+    q.append(box);
+  });
+  // admin
+  const ad = [];
+  if (["running", "awaiting_review", "budget_exceeded"].includes(v.state)) ad.push(el("button", {class: "btn", text: "Stop the run", onclick: () => wf("stop", {as: "carol"})}));
+  if (["stopped", "blocked"].includes(v.state)) ad.push(el("button", {class: "btn", text: "Resume", onclick: () => wf("resume", {as: "carol"})}));
+  if (v.state === "budget_exceeded") ad.push(el("button", {class: "btn primary", text: "Raise budget by 30 calls", onclick: () => wf("budget", {as: "carol"})}));
+  ad.push(el("button", {class: "btn", text: v.alice_walled ? "Lift the ethical wall on Alice" : "Screen Alice from M-004 (ethical wall)", onclick: () => wf("wall")}));
+  ad.push(el("button", {class: "btn", text: "Try to stop it as Alice", onclick: () => wf("stop", {as: "alice"})}));
+  $("#wfAdmin").replaceChildren(...ad);
+  // timeline
+  $("#wfLog").replaceChildren(...[...v.events].reverse().map(e => el("li", {}, el("b", {text: e.kind + " "}), e.detail)));
+  $("#wfLog").append(el("li", {}, el("small", {text: "Audit chain: " + v.audit})));
+  // report
+  const rep = $("#wfReport");
+  rep.hidden = !v.report;
+  if (v.report) {
+    const r = v.report;
+    const t = el("table", {}, el("tr", {}, ["Document", "Rules", "Findings decided", "Overrides"].map(h => el("th", {text: h}))));
+    r.rows.forEach(row => t.append(el("tr", {}, el("td", {}, el("b", {text: row.doc_id}), " ", row.title.replace("Services Agreement — ", "")),
+      el("td", {text: row.findings.map(f => `${f.rule_id} ${f.status}`).join(", ") || (row.items.length ? "not a contract" : "—")}),
+      el("td", {text: String(row.items.length)}), el("td", {text: row.items.filter(i => i.decision === "override").map(i => `${i.rule_id || i.kind} by ${i.decided_by}`).join("; ") || "—"}))));
+    rep.replaceChildren(el("h2", {text: "Report"}), el("p", {class: "small", text: `${r.reviewed} of ${r.documents} documents reviewed · ${r.decided} findings decided · plan approved by ${r.approved_by} · ${r.budget.tool_calls} tool calls, $${r.budget.cost_usd.toFixed(3)}. ${r.notice}`}),
+      el("div", {class: "scroll"}, t));
+  }
+}
+function startWf() {
+  wf("start", {batch_size: 8, max_tool_calls: 20});   // tight on purpose: the run reaches its budget
+}
+$("#wfActions").append(el("button", {class: "btn primary", text: "Plan the review", onclick: startWf}));
+document.querySelector('nav button[data-tab="workflow"]').addEventListener("click", () => boot().catch(e => $("#wfMsg").textContent = e.message));
 
 // ---- releases
 const CASE_TEXT = Object.fromEntries(D.releases.cases.map(c => [c.id, c]));

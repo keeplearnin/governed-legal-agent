@@ -185,3 +185,74 @@ def run(spec: dict[str, Any] | str) -> str:
         }, default=str)
     finally:
         w.close()
+
+
+# ---- the portfolio-review workflow, driven step by step from the browser -----------------
+_WF: dict[str, Any] = {}
+
+
+def wf(action: str, args: dict[str, Any] | str | None = None) -> str:
+    """One workflow action from the console. State lives in this Python process (the visitor's
+    browser tab); every action returns the whole view as JSON, or {"error": ...} if refused."""
+    from .workflow import ContractReviewWorkflow, WorkflowError, publish_contract_review
+    args = json.loads(args) if isinstance(args, str) else (args or {})
+    try:
+        if action == "start":
+            w = build_world(transport="inprocess")
+            try:
+                publish_contract_review(w)
+                engine = ContractReviewWorkflow(w)
+                run = engine.plan(w.user("alice"), "M-004", batch_size=int(args.get("batch_size", 8)),
+                                  max_tool_calls=int(args.get("max_tool_calls", 60)))
+            except Exception:
+                w.close()
+                raise
+            if _WF.get("world"):
+                _WF["world"].close()
+            _WF.update(world=w, engine=engine, run=run)
+        w, engine, run = _WF["world"], _WF["engine"], _WF["run"]
+        who = w.user(args.get("as", "alice"))
+        if action == "approve":
+            engine.approve_plan(who, run)
+        elif action in ("batch", "checkpoint") and run.state.value != "running":
+            raise WorkflowError(f"the run is {run.state.value.replace('_', ' ')}"
+                                + (f": {run.halt_reason}" if run.halt_reason else ": approve the plan first"))
+        elif action == "batch":
+            engine.run_batch(run)
+        elif action == "checkpoint":
+            engine.run_until_checkpoint(run)
+        elif action == "decide":
+            engine.decide(who, run, args["item"], args["decision"], reason=args.get("reason", ""),
+                          assign_to=args.get("assign_to", ""))
+        elif action == "accept_medium":
+            for it in [i for i in run.open_items if i.severity == "medium" and not i.assigned_to]:
+                engine.decide(who, run, it.item_id, "accept")
+        elif action == "stop":
+            engine.stop(who, run, "stopped by an admin from the console")
+        elif action == "resume":
+            engine.resume(who, run)
+        elif action == "budget":
+            engine.raise_budget(who, run, max_tool_calls=run.budget.max_tool_calls + 30)
+        elif action == "wall":
+            screened = w.directory.matters["M-004"].screened
+            screened.symmetric_difference_update({"alice"})
+        error = None
+    except (WorkflowError, KeyError) as e:
+        error = str(e)
+    except Exception as e:                                   # anything the platform refuses explains itself
+        error = f"{type(e).__name__}: {e}"
+    if "run" not in _WF:
+        return json.dumps({"error": error or "start a run first"})
+    w, engine, run = _WF["world"], _WF["engine"], _WF["run"]
+    titles = {t.doc_id: t.title for t in run.tasks}
+    ok, why = w.audit.verify()
+    return json.dumps({
+        "error": error, "state": run.state.value, "halt": run.halt_reason, "approved_by": run.approved_by,
+        "batches": run.batches, "batch_size": run.batch_size, "budget": vars(run.budget),
+        "documents": len(run.tasks), "done": sum(t.status == "done" for t in run.tasks),
+        "failed": sum(t.status == "failed" for t in run.tasks),
+        "alice_walled": "alice" in w.directory.matters["M-004"].screened,
+        "items": [{**vars(i), "open": i.open, "title": titles.get(i.doc_id, "")} for i in run.items],
+        "events": run.events[-40:], "audit": f"{why}",
+        "report": engine.report(run) if run.state.value == "completed" else None,
+    }, default=str)

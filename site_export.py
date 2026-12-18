@@ -210,7 +210,8 @@ def main() -> None:
             "memory": memory_guards(), "redteam": redteam(), "audit": audit()}
     # the playground runs these exact files in the browser (Pyodide)
     root = Path(__file__).parent
-    files = sorted(str(f.relative_to(root)) for f in (root / "counsel_ext").glob("*.py")) + ["servers/docvault_server.py"]
+    files = (sorted(str(f.relative_to(root)) for f in (root / "counsel_ext").glob("*.py")) + ["servers/docvault_server.py"]
+             + sorted(str(f.relative_to(root)) for f in (root / "delivery/contract-review/impl/src/contract_review").glob("*.py")))
     for f in files:
         dest = out / "py" / f
         dest.parent.mkdir(parents=True, exist_ok=True)

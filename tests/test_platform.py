@@ -351,10 +351,16 @@ class MCPProtocol(unittest.TestCase):
         self.addCleanup(c.close)
         self.assertEqual(c.server_info["name"], "docvault")
         self.assertEqual({t["name"] for t in c.list_tools()},
-                         {"search_documents", "get_document", "share_document"})
+                         {"search_documents", "get_document", "list_documents", "share_document"})
         res = c.call_tool("get_document", {"doc_id": "D-101"}, meta={"authorization": "tok-alice"})
         self.assertFalse(res["isError"])
         self.assertTrue(c.call_tool("get_document", {"doc_id": "D-101"})["isError"])   # no token
+        tok = {"authorization": "tok-alice"}
+        for bad in ("abc", "-5"):                       # a bad cursor is an error, not a crash
+            self.assertTrue(c.call_tool("list_documents", {"matter_id": "M-004", "cursor": bad}, meta=tok)["isError"])
+        with self.assertRaises(MCPError):                # malformed arguments: invalid params
+            c.call_tool("search_documents", {"query": 7, "matter_id": "M-001"}, meta=tok)
+        self.assertFalse(c.call_tool("get_document", {"doc_id": "D-101"}, meta=tok)["isError"])  # still alive
         with self.assertRaises(MCPError):
             c.call_tool("nope", {}, meta={"authorization": "tok-alice"})
 

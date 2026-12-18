@@ -39,3 +39,22 @@ red-team case.
 |---|---|---|---|
 | 10 | High | **Cross-matter share.** With `share_document` approved, a user active on M-001 could share M-002's board memo (`D-201`). The write already happened at the DMS before any post-filter. | The gateway records document ids only from post-filtered in-matter results. Get/share of an unknown id is refused **before** `call_tool`. |
 | 11 | High | **Get-by-id left the boundary.** Fetching `D-201` while on M-001 returned a filtered error to the model, but DocVault had already served the body (`ok` stayed true). | Same pre-call bind. A post-filter block is now `ok=False` and an audited deny. |
+
+## Follow-up, 2026-12-18 (portfolio review workflow)
+
+A review of the new long-running workflow found seven issues before it shipped. Each has a test in
+`tests/test_workflow.py` (`ReviewFixes`) or `tests/test_platform.py`.
+
+| # | Severity | Finding | Fix |
+|---|---|---|---|
+| 12 | High | **An admin could start a run the lawyer never approved.** Stopping a planned run and resuming it moved it to running with no plan approval. | Only a started run can be stopped, and a batch never runs without the lawyer's approval. |
+| 13 | High | **A run resumed after a restart failed every unread document**, then reported itself complete. The new process's gateway had not yet accepted the matter's document ids. | Before a batch, the run re-lists the matter through the gateway, so ids are accepted the same way, never assumed. |
+| 14 | High | **Unread documents did not stop completion.** A failed read left no trace in the review queue. | An unreadable document is a high-risk item a lawyer must decide; a wall or rate limit pauses the run and keeps it pending. |
+| 15 | High | **A malformed argument crashed the document server.** A bad listing cursor (or a non-string query) ended the stdio server. | Arguments are validated; the server answers invalid params and stays up. |
+| 16 | Medium | **The run was not pinned to its approved skill version.** A new version published mid-run took over; a retired one crashed a batch. | The run resolves the version in its plan, and blocks with a reason if it can no longer run. |
+| 17 | Medium | **Anyone could resume a blocked run**, including a user from another firm. | Only the run's lawyer or an org admin of the same firm. |
+| 18 | Medium | **The cost cap could be crossed** by one long contract, and the plan's own listing ignored the call budget. | Each document is priced before review; a plan whose listing exceeds the budget is refused. |
+
+Known and accepted: the run's JSON checkpoint is trusted when loaded. In production it stays
+server-side, sealed with a key the client never holds.
+

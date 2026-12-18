@@ -11,7 +11,7 @@ The same mock DMS as docvault_server.py (same documents, same flaws), served rem
     own URL (RFC 8707). A token minted for another resource is refused: no token passthrough
   * 401 carries WWW-Authenticate with resource_metadata, which points at
     /.well-known/oauth-protected-resource (RFC 9728), so a client can discover the IdP
-  * per-tool scopes: docs:read for search and get, docs:share for share_document, refused with
+  * per-tool scopes: docs:read for search, get and list, docs:share for share_document, refused with
     403 insufficient_scope
 
 Run by the prototype as a subprocess:
@@ -36,7 +36,9 @@ import docvault_server as dv  # noqa: E402
 from oauth_server import verify_token  # noqa: E402
 
 SUPPORTED_VERSIONS = {"2025-06-18", "2025-03-26"}
-TOOL_SCOPES = {"search_documents": "docs:read", "get_document": "docs:read", "share_document": "docs:share"}
+TOOL_SCOPES = {"search_documents": "docs:read", "get_document": "docs:read", "list_documents": "docs:read",
+               "share_document": "docs:share"}
+UNMAPPED = "docs:admin"      # a tool missing from the table needs a scope nobody is granted: fail closed
 
 
 class ResourceServer:
@@ -172,8 +174,8 @@ class ResourceServer:
                         return self._reply(400, {"error": f"unsupported MCP-Protocol-Version {version}"})
 
                 if method == "tools/call":
-                    need = TOOL_SCOPES.get((msg.get("params") or {}).get("name", ""))
-                    if need and need not in claims.get("scope", "").split():
+                    need = TOOL_SCOPES.get((msg.get("params") or {}).get("name", ""), UNMAPPED)
+                    if need not in claims.get("scope", "").split():
                         return self._reply(403, {"error": "insufficient_scope"},
                                            {"WWW-Authenticate": self._challenge("insufficient_scope", need)})
 
