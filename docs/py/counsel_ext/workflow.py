@@ -24,7 +24,10 @@ What a long run adds to a single question, and what this module enforces:
 """
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
+import os
 import sys
 from dataclasses import asdict, dataclass, field
 from enum import Enum
@@ -129,16 +132,51 @@ class Run:
         return [i for i in self.items if i.open]
 
     def to_json(self) -> str:
+        """Plain JSON of the run. Prefer `seal` for anything that leaves the server process."""
         return json.dumps(asdict(self), default=str)
 
     @classmethod
     def from_json(cls, s: str) -> "Run":
+        """Load an unsealed payload. Production paths must use `unseal` with a server-held key."""
         d = json.loads(s)
         d["state"] = State(d["state"])
         d["budget"] = Budget(**d["budget"])
         d["tasks"] = [Task(**t) for t in d["tasks"]]
         d["items"] = [ReviewItem(**i) for i in d["items"]]
         return cls(**d)
+
+    def seal(self, key: bytes | None = None) -> str:
+        """HMAC-seal the checkpoint. The key stays server-side; the client never holds it."""
+        key = key if key is not None else checkpoint_key()
+        payload = self.to_json()
+        sig = hmac.new(key, payload.encode(), hashlib.sha256).hexdigest()
+        return json.dumps({"v": 1, "payload": payload, "sig": sig})
+
+    @classmethod
+    def unseal(cls, s: str, key: bytes | None = None) -> "Run":
+        key = key if key is not None else checkpoint_key()
+        envelope = json.loads(s)
+        if not isinstance(envelope, dict) or "payload" not in envelope or "sig" not in envelope:
+            raise WorkflowError("checkpoint is not a sealed envelope")
+        payload = envelope["payload"]
+        if not isinstance(payload, str):
+            raise WorkflowError("checkpoint payload must be a string")
+        expected = hmac.new(key, payload.encode(), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(expected, str(envelope["sig"])):
+            raise WorkflowError("checkpoint seal mismatch — refusing to resume")
+        return cls.from_json(payload)
+
+
+def checkpoint_key() -> bytes:
+    """Server-held secret for sealing portfolio-review checkpoints.
+
+    Set COUNSEL_CHECKPOINT_KEY in production. Demo/tests fall back to a fixed key so the
+    suite stays offline-deterministic; never ship that fallback outside this repository.
+    """
+    env = os.environ.get("COUNSEL_CHECKPOINT_KEY", "").encode()
+    if env:
+        return env
+    return b"counsel-ext-demo-checkpoint-key-not-for-production"
 
 
 def load_skill_package():

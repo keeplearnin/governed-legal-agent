@@ -169,12 +169,12 @@ class Durability(Base):
     def test_a_run_resumes_from_json_in_a_new_process_without_rereading(self):
         run = self.started(batch_size=8)
         self.wf.run_until_checkpoint(run)
-        saved = run.to_json()
+        saved = run.seal()
         self.w.close()
         self.w = build_world()                           # "a new process"
         publish_contract_review(self.w)
         self.wf = ContractReviewWorkflow(self.w)
-        run = Run.from_json(saved)
+        run = Run.unseal(saved)
         done = [t.doc_id for t in run.tasks if t.status == "done"]
         self.decide_all(run, self.w.user("alice"))
         self.wf.run_until_checkpoint(run)
@@ -208,12 +208,12 @@ class ReviewFixes(Base):
     def test_a_restarted_run_relearns_the_matter_and_reads_every_document(self):
         run = self.started(batch_size=8)
         self.wf.run_until_checkpoint(run)
-        saved = run.to_json()
+        saved = run.seal()
         self.w.close()
         self.w = build_world()
         publish_contract_review(self.w)
         self.wf = ContractReviewWorkflow(self.w)
-        run = Run.from_json(saved)
+        run = Run.unseal(saved)
         for _ in range(6):
             self.decide_all(run, self.w.user("alice"))
             self.wf.run_until_checkpoint(run)
