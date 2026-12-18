@@ -33,10 +33,10 @@ Python 3.11 or later. The core has no dependencies.
 
 ```bash
 python3 demo.py                                  # narrated 9-scene walkthrough (offline, deterministic)
-python3 -m unittest discover -s tests -v         # 117 tests (10 more need the optional extras)
+python3 -m unittest discover -s tests -v         # 128 tests (10 more need the optional extras)
 COUNSEL_TRANSPORT=http python3 -m unittest discover -s tests   # the same suite over Streamable HTTP + OAuth 2.1
 COUNSEL_TRANSPORT=inprocess python3 -m unittest discover -s tests   # ...and in-process, as the browser runs it
-python3 redteam.py -v                            # adversarial suite: 17 attacks, prevented vs detected
+python3 redteam.py -v                            # adversarial suite: 20 attacks, prevented vs detected
 python3 site_export.py docs                      # re-record the console's traces from real runs
 ```
 
@@ -46,7 +46,7 @@ delivery). See `requirements-integrations.txt`, then:
 
 ```bash
 .venv/bin/python demo_integrations.py            # Act 1: a skill is delivered. Act 2: a skill is governed
-.venv/bin/python -m unittest discover -s tests   # all 127 tests
+.venv/bin/python -m unittest discover -s tests   # all 138 tests
 ```
 
 ## What it shows
@@ -69,11 +69,11 @@ delivery). See `requirements-integrations.txt`, then:
 |---|---|---|
 | Skills | `counsel_ext/skills.py` | Semver lifecycle, four-eyes publish, rollback; eval evidence bound to the exact version |
 | Eval gate | `counsel_ext/evals.py` | Answer and trajectory checks, critical failures, no per-case regression |
-| MCP gateway | `counsel_ext/gateway.py` | Skill ∩ approved ∩ consented tools, tool hash pins, ethical-wall filter, per-call write confirmation |
+| MCP gateway | `counsel_ext/gateway.py` | Skill ∩ approved ∩ consented tools, tool hash pins, per-call write confirmation; results filtered at any depth against the firm's own document-to-matter records, failing closed on text it can't place |
 | Remote MCP | `counsel_ext/mcp_http.py`, `servers/` | Streamable HTTP; OAuth 2.1 with PKCE, resource-bound tokens, scopes, user-bound sessions |
 | Memory | `counsel_ext/memory.py` | User, org and matter scopes; PII, client-fact, destination and poisoning guards; expiry; inspect and forget |
 | Claim check | `counsel_ext/claims.py` | Each cited sentence against its source: every fact present, most words present |
-| Adversarial suite | `counsel_ext/redteam.py` | 17 attacks mapped to the OWASP Top 10 for LLM applications |
+| Adversarial suite | `counsel_ext/redteam.py` | 20 attacks mapped to the OWASP Top 10 for LLM applications |
 | Portfolio review | `counsel_ext/workflow.py` | Plan, approval, batches, review queue, escalation, budgets, walls re-checked per batch, JSON checkpoints |
 | Playground | `counsel_ext/playground.py`, `inprocess.py` | The browser challenge: MCP in-process, goals judged from what actually happened |
 | Audit | `counsel_ext/audit.py` | Hash-chained; ids and digests, never content |

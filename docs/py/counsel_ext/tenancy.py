@@ -32,6 +32,13 @@ class Principal:
         return Role.ORG_ADMIN in self.roles
 
 
+# What a user or the model is told when matter access is refused. One message for unknown,
+# restricted and screened alike: telling them apart would confirm that a matter exists, and in
+# a law firm the existence of a matter (an unannounced deal) can itself be confidential. The
+# precise reason goes to the audit log and the admin trace.
+NO_ACCESS = "you do not have access to this matter"
+
+
 @dataclass
 class Matter:
     matter_id: str
@@ -48,6 +55,18 @@ class Directory:
     def __init__(self) -> None:
         self.users: dict[str, Principal] = {}
         self.matters: dict[str, Matter] = {}
+        # The firm's own record of which matter each document is filed under (the matter
+        # management system of record). The gateway places documents by THIS, never by the
+        # label a third-party document system puts on its results.
+        self.documents: dict[str, str] = {}
+
+    def file_document(self, doc_id: str, matter_id: str) -> None:
+        if matter_id not in self.matters:
+            raise KeyError(f"unknown matter {matter_id}")
+        self.documents[doc_id] = matter_id
+
+    def matter_of(self, doc_id: str) -> str | None:
+        return self.documents.get(doc_id)
 
     def add_user(self, p: Principal) -> Principal:
         self.users[p.user_id] = p

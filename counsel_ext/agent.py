@@ -22,7 +22,7 @@ from .gateway import Confirm, Gateway, ToolOutcome
 from .memory import MemoryItem, MemoryStore, Scope
 from .policy import PolicyEngine
 from .skills import SkillRegistry, SkillVersion, Status
-from .tenancy import Principal
+from .tenancy import NO_ACCESS, Principal
 
 CITATION_RE = re.compile(r"\[([A-Z]-\d{3})\]")
 
@@ -121,7 +121,7 @@ class Agent:
         step({"stage": "matter access", "ok": bool(access), "detail": access.reason
               if not access else f"{p.user_id} may access {matter_id}; nothing has left the platform yet"})
         if not access:
-            result.denied = access.reason
+            result.denied = NO_ACCESS          # the precise reason is in the audit and the trace
             return result
 
         skill = skill_override or self.skills.resolve(p, skill_name, version)
@@ -151,7 +151,7 @@ class Agent:
                 for doc_id, text in _doc_texts(out.data).items():
                     if len(text) > len(result.sources.get(doc_id, "")):
                         result.sources[doc_id] = text
-            for f in out.flags:
+            for f in out.user_flags:           # never the filtered-results count: it confirms other matters
                 if f not in result.warnings:
                     result.warnings.append(f)
             return out

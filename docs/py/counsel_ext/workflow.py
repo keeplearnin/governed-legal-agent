@@ -321,7 +321,7 @@ class ContractReviewWorkflow:
         if not out.ok:
             error = out.error or "refused"
             self._event(run, "document", f"{task.doc_id}: refused: {error}", doc=task.doc_id, ok=False)
-            if any(k in error for k in ("ethical wall", "screened", "restricted", "rate limit")):
+            if out.denied_by in ("ethical wall", "rate limit"):
                 task.error = error                    # stays pending: retried once the cause is gone
                 return self._set(run, State.BLOCKED, f"{task.doc_id}: {error}")
             task.status, task.error = "failed", error

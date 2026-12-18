@@ -115,7 +115,7 @@ class GatewayChecksTheWallItself(Base):
         out = self.w.gateway.call(self.u("dan"), skill_key="t@1", skill_tools=SKILL_TOOLS, matter_id="M-001",
                                   tool_name="docvault__search_documents",
                                   args={"query": "shipment", "matter_id": "M-001"})
-        self.assertIn("ethical wall", out.error)
+        self.assertEqual(out.denied_by, "ethical wall")
         allowed = self.w.audit.query(ORG, action="tool.call", actor="dan", decision="allow")
         self.assertEqual(allowed, [])
 

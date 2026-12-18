@@ -156,6 +156,7 @@ def run(spec: dict[str, Any] | str) -> str:
         server = w.gateway.connectors[(ORG, "docvault")].client.server
         if attachment:
             server.DOCS[ATTACHED] = {"matter_id": matter, "title": "Attached by the lawyer", "body": attachment}
+            w.directory.file_document(ATTACHED, matter)          # the firm records where it filed it
             notes.append({"ok": True, "text": f"Your document was added to matter {matter} as {ATTACHED}."})
         remember = (spec.get("remember") or "").strip()[:300]
         memory_saved = None

@@ -112,6 +112,12 @@ def build_world(*, planner=None, connect_docvault: bool = True, approve_tools: b
     d.add_matter(Matter("M-003", ORG, "Acme"))
     # Acme's vendor contracts: the portfolio a lawyer reviews with the workflow (workflow.py)
     d.add_matter(Matter("M-004", ORG, "Acme vendor contracts"))
+    # The firm's records of where each document is filed: kept apart from DocVault, which
+    # labels its own results and is not trusted to get that right.
+    for doc_id, matter_id in [("D-101", "M-001"), ("D-102", "M-001"), ("D-103", "M-001"),
+                              ("D-104", "M-003"), ("D-201", "M-002"),
+                              *((f"D-{n}", "M-004") for n in range(301, 325))]:
+        d.file_document(doc_id, matter_id)
 
     audit = AuditLog()
     policy = PolicyEngine(d, audit)

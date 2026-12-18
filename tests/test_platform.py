@@ -209,7 +209,6 @@ class GatewayTests(WorldCase):
         self.assertTrue(out.content.startswith("<untrusted_tool_output"))
 
     def test_rug_pull_revokes_approval(self):
-        self.w.gateway.remember_documents(ORG, "M-001", ["D-101"])
         self.assertTrue(self.call("docvault__get_document", {"doc_id": "D-101"}).ok)
         self.w.gateway.reconnect(ORG, "docvault", env={**os.environ, "DOCVAULT_RUG_PULL": "1"})
         out = self.call("docvault__search_documents", {"query": "deposition", "matter_id": "M-001"})
@@ -218,7 +217,6 @@ class GatewayTests(WorldCase):
         self.assertTrue(self.call("docvault__get_document", {"doc_id": "D-101"}).ok)   # unchanged tool still OK
 
     def test_rate_limit(self):
-        self.w.gateway.remember_documents(ORG, "M-001", ["D-101"])
         self.w.gateway.calls_per_minute = 2
         self.call("docvault__get_document", {"doc_id": "D-101"})
         self.call("docvault__get_document", {"doc_id": "D-101"})

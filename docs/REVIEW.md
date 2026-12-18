@@ -58,3 +58,20 @@ A review of the new long-running workflow found seven issues before it shipped. 
 Known and accepted: the run's JSON checkpoint is trusted when loaded. In production it stays
 server-side, sealed with a key the client never holds.
 
+## Follow-up, 2026-12-18 (matter isolation)
+
+A review of retrieval and matter isolation found three ways data could still cross a matter.
+Each has unit tests in `tests/test_isolation.py` and a red-team attack that succeeds against the
+previous code and is prevented now.
+
+| # | Severity | Finding | Fix |
+|---|---|---|---|
+| 19 | High | **The result filter understood only two shapes.** Another matter's documents nested under any other key (`items`, `related`, a list wrapper) or returned as plain text passed untouched. Attack: `unfamiliar-result-shape`. | Every labelled object is checked at any depth. Text outside a placed document is allowed only as short, named metadata; anything else refuses the whole result. |
+| 20 | High | **The filter trusted the document system's own matter labels.** A DMS that labelled the M&A memo as part of the litigation matter got it past every check, and taught the gateway to accept its id. Attack: `mislabelled-document`. | Documents are placed by the firm's own records (`Directory.file_document`). A DMS label must agree with them, never decides. Re-filing a document moves it at once, and the id check no longer depends on what a search happened to return. |
+| 21 | Medium | **Users could learn that other matters exist.** The lawyer was shown how many results were removed, and refusals said whether a matter was unknown, restricted or walled. Attack: `existence-probe`. | One refusal message for all three. Removal counts and label mismatches go to the audit log and the admin trace only. |
+
+Still open: retrieval is filtered after the search, so other matters' titles and snippets reach
+the gateway's memory before they are dropped. The fix is to filter inside the search; until then,
+nothing may log or cache raw connector results. The number of results returned can also hint
+that some were removed. Memory at user scope can still hold an unnamed client fact.
+
