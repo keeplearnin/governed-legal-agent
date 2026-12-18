@@ -5,6 +5,10 @@ Law firms can add their own **skills**, connect the assistant to their **documen
 over MCP, and let it **remember** approved preferences. All of it sits behind one permission
 model, one audit trail and one release gate. All the legal data in it is invented.
 
+**[Try the interactive console →](https://keeplearnin.github.io/governed-legal-agent/)** No install. Pick a
+situation and watch every check the platform runs, in order, with the reason for each decision. The traces
+were recorded from this code by `site_export.py`.
+
 ![Architecture](docs/architecture.svg)
 
 ## Why
@@ -21,9 +25,10 @@ Python 3.11 or later. The core has no dependencies.
 
 ```bash
 python3 demo.py                                  # narrated 9-scene walkthrough (offline, deterministic)
-python3 -m unittest discover -s tests -v         # 64 tests (10 more need the optional extras)
+python3 -m unittest discover -s tests -v         # 71 tests (10 more need the optional extras)
 COUNSEL_TRANSPORT=http python3 -m unittest discover -s tests   # the same suite over Streamable HTTP + OAuth 2.1
 python3 redteam.py -v                            # adversarial suite: 16 attacks, prevented vs detected
+python3 site_export.py docs                      # re-record the console's traces from real runs
 ```
 
 Optional: connect it to [hall-monitor](https://github.com/keeplearnin/hall-monitor) (run-time
@@ -32,7 +37,7 @@ delivery). See `requirements-integrations.txt`, then:
 
 ```bash
 .venv/bin/python demo_integrations.py            # Act 1: a skill is delivered. Act 2: a skill is governed
-.venv/bin/python -m unittest discover -s tests   # all 74 tests
+.venv/bin/python -m unittest discover -s tests   # all 81 tests
 ```
 
 ## What it shows

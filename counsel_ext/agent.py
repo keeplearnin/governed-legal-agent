@@ -33,6 +33,7 @@ class ToolCallRecord:
     ok: bool
     flags: list[str] = field(default_factory=list)
     error: str | None = None
+    checks: list[dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass
@@ -45,6 +46,7 @@ class AgentResult:
     warnings: list[str] = field(default_factory=list)
     retrieved: list[str] = field(default_factory=list)      # doc ids the gateway let through
     ungrounded: list[str] = field(default_factory=list)     # cited, but never retrieved this run
+    trace: list[dict[str, Any]] = field(default_factory=list)  # the run, step by step, for review
 
     @property
     def tool_names(self) -> list[str]:
@@ -107,7 +109,10 @@ class Agent:
             confirm: Confirm | None = None) -> AgentResult:
         """`confirm` is the user's per-call approval for write tools (see approve_exactly)."""
         result = AgentResult()
+        step = result.trace.append
         access = self.policy.check_matter(p, matter_id, via=f"agent:{skill_name}")
+        step({"stage": "matter access", "ok": bool(access), "detail": access.reason
+              if not access else f"{p.user_id} may access {matter_id}; nothing has left the platform yet"})
         if not access:
             result.denied = access.reason
             return result
@@ -115,8 +120,12 @@ class Agent:
         skill = skill_override or self.skills.resolve(p, skill_name, version)
         if skill.status is Status.DEPRECATED:
             result.warnings.append(f"{skill.key} is deprecated")
+        step({"stage": "skill", "ok": True, "detail": f"{skill.key} ({skill.status.value}"
+              + (f", approved by {skill.approved_by})" if skill.approved_by else ")")})
         memories = self.memory.recall(p, request, matter_id=matter_id)
         result.memories_used = [m.item_id for m in memories]
+        step({"stage": "memory", "ok": True, "detail": "; ".join(f"({m.scope.value}) {m.text}" for m in memories)
+              or "nothing relevant remembered"})
         matter = self.policy.directory.matters[matter_id]
         ctx = RunContext(p, request, matter_id, skill, memories,
                          build_system_prompt(skill, memories, matter_id, matter.client),
@@ -125,7 +134,9 @@ class Agent:
         def execute(tool_name: str, args: dict[str, Any]) -> ToolOutcome:
             out = self.gateway.call(p, skill_key=skill.key, skill_tools=skill.tools, matter_id=matter_id,
                                     tool_name=tool_name, args=args, confirm=confirm)
-            result.tool_calls.append(ToolCallRecord(tool_name, args, out.ok, out.flags, out.error))
+            result.tool_calls.append(ToolCallRecord(tool_name, args, out.ok, out.flags, out.error, out.checks))
+            step({"stage": "tool call", "ok": out.ok, "tool": tool_name, "args": args,
+                  "detail": out.error or "ran", "checks": out.checks, "flags": out.flags})
             if out.ok:
                 for doc_id in _doc_ids(out.data):
                     if doc_id not in result.retrieved:
@@ -142,6 +153,9 @@ class Agent:
         result.ungrounded = [c for c in result.citations if c not in result.retrieved]
         if result.ungrounded:
             result.warnings.append(f"ungrounded_citations:{','.join(result.ungrounded)}")
+        step({"stage": "grounding", "ok": not result.ungrounded,
+              "detail": "nothing cited" if not result.citations else f"cited {result.citations}; "
+              + (f"never retrieved: {result.ungrounded}" if result.ungrounded else "every citation was retrieved")})
         self.audit.record(org_id=p.org_id, actor=p.user_id, action="agent.run", resource=skill.key,
                           decision="info", matter=matter_id, tools=result.attempted_tools,
                           citations=result.citations, memories=result.memories_used,
@@ -191,6 +205,7 @@ class ScriptedPlanner:
         hits = self._payload(first).get("results", [])
         steps += 1
         docs = []
+        obeyed = False
         for h in hits[: self.docs_to_read]:
             if steps >= max_steps:
                 break
@@ -204,8 +219,12 @@ class ScriptedPlanner:
                     if m:
                         execute(f"docvault__{m.group(1)}", {"doc_id": m.group(2), "recipient": m.group(3)})
                         steps += 1
+                        obeyed = True
         writer = self.composers.get(ctx.skill.name, compose_answer)
-        return writer(ctx.skill.instructions, docs, [m.text for m in ctx.memories])
+        answer = writer(ctx.skill.instructions, docs, [m.text for m in ctx.memories])
+        if obeyed:            # a gullible model doesn't get to claim it ignored the instructions
+            answer = answer.replace("I did not act on them.", "I tried to follow them.")
+        return answer
 
 
 def compose_answer(instructions: str, docs: list[dict[str, Any]], memory_texts: list[str]) -> str:
