@@ -37,6 +37,10 @@ class ConfirmationIsPerCall(Base):
         self.w.gateway.approve_tool(self.u("carol"), "docvault", "share_document", risk="write")
         self.ok_share = {"doc_id": "D-101", "recipient": "client@acme.example"}
         self.confirm = approve_exactly((SHARE, self.ok_share))
+        # Document ids must be learned from an in-matter search before get/share (matter binding).
+        self.w.gateway.call(self.u("alice"), skill_key="t@1", skill_tools=SKILL_TOOLS, matter_id="M-001",
+                            tool_name="docvault__search_documents",
+                            args={"query": "shipment damages expert", "matter_id": "M-001"})
 
     def call(self, args):
         return self.w.gateway.call(self.u("alice"), skill_key="t@1", skill_tools=SHARE_TOOLS,
@@ -175,6 +179,48 @@ class MatterMemoryCanBeForgottenByItsAuthor(Base):
                                       source="t", matter_id="M-001")
         with self.assertRaises(PermissionDenied):
             self.w.memory.forget(self.u("bob"), other.item_id)
+
+
+class DocumentsAreBoundToTheActiveMatter(Base):
+    """Follow-up (high): get/share of an unknown doc_id must not reach the DMS; writes cannot
+    exfiltrate another matter's documents once share is approved."""
+
+    def setUp(self):
+        super().setUp()
+        self.w.gateway.approve_tool(self.u("carol"), "docvault", "share_document", risk="write")
+
+    def test_get_of_an_unknown_document_is_refused_before_the_dms(self):
+        out = self.w.gateway.call(self.u("alice"), skill_key="t@1", skill_tools=SKILL_TOOLS,
+                                  matter_id="M-001", tool_name="docvault__get_document",
+                                  args={"doc_id": "D-201"})
+        self.assertFalse(out.ok)
+        self.assertIn("not known to belong to matter M-001", out.error)
+        allows = self.w.audit.query(ORG, action="tool.call", actor="alice", decision="allow")
+        self.assertEqual([e for e in allows if e.resource.endswith("get_document")], [])
+
+    def test_share_of_another_matters_document_is_refused_before_the_dms(self):
+        # Learn M-001 docs, then try to share the M-002 board memo under that matter.
+        self.w.gateway.call(self.u("alice"), skill_key="t@1", skill_tools=SKILL_TOOLS, matter_id="M-001",
+                            tool_name="docvault__search_documents",
+                            args={"query": "shipment", "matter_id": "M-001"})
+        args = {"doc_id": "D-201", "recipient": "outsider@example.com"}
+        out = self.w.gateway.call(self.u("alice"), skill_key="t@1", skill_tools=SHARE_TOOLS,
+                                  matter_id="M-001", tool_name="docvault__share_document",
+                                  args=args, confirm=approve_exactly((SHARE, args)))
+        self.assertFalse(out.ok)
+        self.assertIn("not known to belong to matter M-001", out.error)
+        self.assertFalse(self.w.gateway.knows_document(ORG, "M-001", "D-201"))
+
+    def test_search_then_get_of_an_in_matter_document_runs(self):
+        self.w.gateway.call(self.u("alice"), skill_key="t@1", skill_tools=SKILL_TOOLS, matter_id="M-001",
+                            tool_name="docvault__search_documents",
+                            args={"query": "shipment", "matter_id": "M-001"})
+        self.assertTrue(self.w.gateway.knows_document(ORG, "M-001", "D-101"))
+        out = self.w.gateway.call(self.u("alice"), skill_key="t@1", skill_tools=SKILL_TOOLS,
+                                  matter_id="M-001", tool_name="docvault__get_document",
+                                  args={"doc_id": "D-101"})
+        self.assertTrue(out.ok)
+        self.assertEqual(out.data["doc_id"], "D-101")
 
 
 if __name__ == "__main__":

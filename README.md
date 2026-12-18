@@ -23,7 +23,7 @@ Python 3.11 or later. The core has no dependencies.
 python3 demo.py                                  # narrated 9-scene walkthrough (offline, deterministic)
 python3 -m unittest discover -s tests -v         # 64 tests (10 more need the optional extras)
 COUNSEL_TRANSPORT=http python3 -m unittest discover -s tests   # the same suite over Streamable HTTP + OAuth 2.1
-python3 redteam.py -v                            # adversarial suite: 15 attacks, prevented vs detected
+python3 redteam.py -v                            # adversarial suite: 16 attacks, prevented vs detected
 ```
 
 Optional: connect it to [hall-monitor](https://github.com/keeplearnin/hall-monitor) (run-time
@@ -57,7 +57,7 @@ delivery). See `requirements-integrations.txt`, then:
 | MCP gateway | `counsel_ext/gateway.py` | Skill ∩ approved ∩ consented tools, tool hash pins, ethical-wall filter, per-call write confirmation |
 | Remote MCP | `counsel_ext/mcp_http.py`, `servers/` | Streamable HTTP; OAuth 2.1 with PKCE, resource-bound tokens, scopes, user-bound sessions |
 | Memory | `counsel_ext/memory.py` | User, org and matter scopes; PII, client-fact and poisoning guards; expiry; inspect and forget |
-| Adversarial suite | `counsel_ext/redteam.py` | 15 attacks mapped to the OWASP Top 10 for LLM applications |
+| Adversarial suite | `counsel_ext/redteam.py` | 16 attacks mapped to the OWASP Top 10 for LLM applications |
 | Audit | `counsel_ext/audit.py` | Hash-chained; ids and digests, never content |
 | Integrations | `integrations/` | hall-monitor run-time governance; vigilant-engine delivery |
 
