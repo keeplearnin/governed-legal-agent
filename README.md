@@ -1,0 +1,71 @@
+# Governed legal agent
+
+A working reference implementation of the **extensibility layer** of an AI legal assistant.
+Law firms can add their own **skills**, connect the assistant to their **document system**
+over MCP, and let it **remember** approved preferences. All of it sits behind one permission
+model, one audit trail and one release gate. All the legal data in it is invented.
+
+![Architecture](docs/architecture.svg)
+
+## Why
+
+Lawyers will only use an AI assistant if it can't leak one client's information into another
+client's work. Firms also need to control what it may do and to prove afterwards what it did.
+So the hard problem is not making the model clever. It is making it **trustworthy enough to
+customise**. Every guarantee here is enforced in code the model can't reach, never by asking
+the model to behave.
+
+## Run it
+
+Python 3.11 or later. The core has no dependencies.
+
+```bash
+python3 demo.py                                  # narrated 9-scene walkthrough (offline, deterministic)
+python3 -m unittest discover -s tests -v         # 64 tests (10 more need the optional extras)
+COUNSEL_TRANSPORT=http python3 -m unittest discover -s tests   # the same suite over Streamable HTTP + OAuth 2.1
+python3 redteam.py -v                            # adversarial suite: 15 attacks, prevented vs detected
+```
+
+Optional: connect it to [hall-monitor](https://github.com/keeplearnin/hall-monitor) (run-time
+governance) and [vigilant-engine](https://github.com/keeplearnin/vigilant-engine) (governed
+delivery). See `requirements-integrations.txt`, then:
+
+```bash
+.venv/bin/python demo_integrations.py            # Act 1: a skill is delivered. Act 2: a skill is governed
+.venv/bin/python -m unittest discover -s tests   # all 74 tests
+```
+
+## What it shows
+
+| Situation | What happens |
+|---|---|
+| A firm wants a new contract-review skill | It ships only after its tests pass on the exact commit, a release approver signs, its evals pass, and a second person publishes it |
+| The assistant reads the firm's document system | Through one gateway, with each lawyer's own OAuth token, seeing only that lawyer's matter |
+| A lawyer asks for bullet points | The preference is remembered, can be viewed and deleted; client secrets and planted instructions are refused |
+| A lawyer is walled off from a case | Stopped before any request leaves the platform |
+| A document tells the AI to email a report outside the firm | Flagged; the AI can't send without the lawyer approving that exact action |
+| A new skill version cites sources less well | Blocked from release automatically |
+| The model changes underneath a published skill | The gateway still holds, and re-running the gate catches the new behaviour |
+| An incident | A firm-wide stop takes effect immediately; restarting it needs a signature |
+
+## Inside
+
+| Area | Where | What it does |
+|---|---|---|
+| Skills | `counsel_ext/skills.py` | Semver lifecycle, four-eyes publish, rollback; eval evidence bound to the exact version |
+| Eval gate | `counsel_ext/evals.py` | Answer and trajectory checks, critical failures, no per-case regression |
+| MCP gateway | `counsel_ext/gateway.py` | Skill ∩ approved ∩ consented tools, tool hash pins, ethical-wall filter, per-call write confirmation |
+| Remote MCP | `counsel_ext/mcp_http.py`, `servers/` | Streamable HTTP; OAuth 2.1 with PKCE, resource-bound tokens, scopes, user-bound sessions |
+| Memory | `counsel_ext/memory.py` | User, org and matter scopes; PII, client-fact and poisoning guards; expiry; inspect and forget |
+| Adversarial suite | `counsel_ext/redteam.py` | 15 attacks mapped to the OWASP Top 10 for LLM applications |
+| Audit | `counsel_ext/audit.py` | Hash-chained; ids and digests, never content |
+| Integrations | `integrations/` | hall-monitor run-time governance; vigilant-engine delivery |
+
+`docs/REVIEW.md` lists what a code review found and how each finding was fixed and tested.
+
+## What is mocked
+
+The identity provider, the document system and the planner (a deterministic stand-in;
+`demo.py --live` uses Claude instead, which needs an API key) are mocks. The stores are in
+memory. Tokens are HMAC-signed with a shared demo key, where a real IdP would use asymmetric
+keys published at a JWKS endpoint.

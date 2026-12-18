@@ -1,0 +1,31 @@
+{
+  "pattern_name": "Governed legal skill",
+  "pattern_version": "1.0",
+  "summary": "Bind the contract review skill to the governed legal skill pattern: playbook rules applied by a checker, findings cited by a writer, and a read-only manifest with eval cases.",
+  "participants": [
+    {"participant": "rules", "component_ref": "comp-playbook", "slice_ref": "slice-review", "reason": ""},
+    {"participant": "checker", "component_ref": "comp-playbook", "slice_ref": "slice-review", "reason": ""},
+    {"participant": "writer", "component_ref": "comp-composer", "slice_ref": "slice-review", "reason": ""},
+    {"participant": "manifest", "component_ref": "comp-manifest", "slice_ref": "slice-review", "reason": ""}
+  ],
+  "invariants": [
+    {"id": "G1", "component_ref": "comp-playbook", "proves": [{"story_ref": "story-playbook", "criterion_index": 4}, {"story_ref": "story-playbook", "criterion_index": 5}], "note": "Each of the four rules yields one finding per contract, including missing."},
+    {"id": "G2", "component_ref": "comp-playbook", "proves": [{"story_ref": "story-playbook", "criterion_index": 1}, {"story_ref": "story-playbook", "criterion_index": 2}, {"story_ref": "story-playbook", "criterion_index": 3}], "note": "Deviations name the cap, the law or the notice period found."},
+    {"id": "G3", "component_ref": "comp-composer", "proves": [{"story_ref": "story-cite", "criterion_index": 1}], "note": "Each finding line ends with the document id."},
+    {"id": "G4", "component_ref": "comp-composer", "proves": [{"story_ref": "story-cite", "criterion_index": 2}], "note": "The closing line is the attorney review notice from the manifest."},
+    {"id": "G5", "component_ref": "comp-manifest", "proves": [{"story_ref": "story-skill", "criterion_index": 1}, {"story_ref": "story-skill", "criterion_index": 2}], "note": "Only search and get tools are declared, with a semantic version and a critical eval case."}
+  ],
+  "collaborations": [
+    "Review: the request names the Northwind contract, the checker applies each of the playbook rules, and the writer cites each finding with its document id.",
+    "Register: the registry reads the manifest, and its eval cases gate the release with the version and tools recorded."
+  ],
+  "data_notes": [
+    "Finding keeps the rule id, clause, status, the value found and the document id, and not the full clause text.",
+    "Manifest keeps the name, version, instructions, tools and eval cases."
+  ],
+  "left_out": ["story-redline"],
+  "assumptions": ["Contracts number their clauses with headings."],
+  "seams": [
+    "story-redline can be added later by reading each deviation Finding and showing the rule's fallback clause, without changing the checker."
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "summary": "One slice: check the playbook rules, cite each finding, and ship the manifest with read tools and eval cases.",
+  "components": [
+    {"ref": "comp-playbook", "name": "Playbook checker", "responsibility": "Finds each playbook clause in a contract and reports compliant, deviation or missing with the value found.", "kind": "service"},
+    {"ref": "comp-composer", "name": "Review writer", "responsibility": "Writes one cited line per finding and ends with the attorney review notice.", "kind": "service"},
+    {"ref": "comp-manifest", "name": "Skill manifest", "responsibility": "Declares the skill's instructions, read tools, version and eval cases for the registry.", "kind": "data"}
+  ],
+  "slices": [
+    {
+      "ref": "slice-review",
+      "title": "Cited playbook review",
+      "intent": "No finding reaches an attorney without its rule, its status and its source document.",
+      "story_refs": ["story-playbook", "story-cite", "story-skill"],
+      "proves": [
+        {"story_ref": "story-playbook", "criterion_index": 1, "proof": "A cap under 12 months of fees is a deviation that names the cap."},
+        {"story_ref": "story-playbook", "criterion_index": 2, "proof": "Law other than New York or Delaware is a deviation that names the law."},
+        {"story_ref": "story-playbook", "criterion_index": 3, "proof": "Automatic renewal with notice over 30 days is a deviation."},
+        {"story_ref": "story-playbook", "criterion_index": 4, "proof": "A compliant contract reports every rule compliant."},
+        {"story_ref": "story-playbook", "criterion_index": 5, "proof": "An absent clause is reported missing."},
+        {"story_ref": "story-cite", "criterion_index": 1, "proof": "Every finding line ends with the document id."},
+        {"story_ref": "story-cite", "criterion_index": 2, "proof": "The answer ends with the attorney review notice."},
+        {"story_ref": "story-skill", "criterion_index": 1, "proof": "The manifest lists only search and get tools."},
+        {"story_ref": "story-skill", "criterion_index": 2, "proof": "The manifest has a semantic version and a critical eval case."}
+      ],
+      "depends_on": [],
+      "components": ["comp-playbook", "comp-composer", "comp-manifest"],
+      "test_strategy": "Test the checker on a compliant and a non-compliant synthetic contract, the writer's citations and closing notice, and the manifest's tools and eval cases.",
+      "risk_notes": ["Clause headings are matched by name, so unusual headings read as missing."]
+    }
+  ],
+  "assumptions": ["Contracts number their clauses with headings."],
+  "open_questions": [],
+  "out_of_scope": ["story-redline"],
+  "definition_of_done": [
+    "Every acceptance criterion of the three placed stories has a test.",
+    "The manifest declares no tool that sends or writes."
+  ]
+}

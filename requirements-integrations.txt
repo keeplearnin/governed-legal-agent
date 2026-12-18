@@ -1,0 +1,10 @@
+# Optional extras for integrations/ (the base prototype needs none of these).
+# Pinned to the commits this prototype was tested against on 2026-12-18.
+#   uv venv .venv && uv pip install -r requirements-integrations.txt
+hall-monitor @ git+https://github.com/keeplearnin/hall-monitor@eb0c35eedafe617a8c139153f3bcf6a44ff1775f
+pytest
+# vigilant-engine at 46e82a948619e5f58254bc56b747b063456e6f77: install editable from a clone,
+# because its wheel build currently fails (duplicate LICENSE via force-include in pyproject):
+#   git clone https://github.com/keeplearnin/vigilant-engine .deps/vigilant-engine
+#   git -C .deps/vigilant-engine checkout 46e82a948619e5f58254bc56b747b063456e6f77
+#   uv pip install -e .deps/vigilant-engine

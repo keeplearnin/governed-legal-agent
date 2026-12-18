@@ -1,0 +1,95 @@
+{
+  "product_name": "Contract review skill",
+  "problem_statement": "Attorneys check every incoming contract against the firm playbook by hand, and deviations are missed when the clause wording differs from the usual form.",
+  "vision": "An attorney asks for a review and gets every playbook rule reported as compliant, deviation or missing, each tied to its source document, before they negotiate.",
+  "target_users": ["Commercial attorneys", "Firm skill administrators"],
+  "epics": [
+    {
+      "ref": "epic-review",
+      "title": "Playbook review",
+      "summary": "Check a contract in the active matter against the firm playbook and cite every finding.",
+      "business_outcome": "Fewer playbook deviations reach signature unnoticed.",
+      "success_metrics": ["Deviations caught before negotiation on reviewed contracts"],
+      "priority": "must",
+      "in_mvp": true,
+      "features": [
+        {
+          "ref": "feat-review",
+          "title": "Review a contract against the playbook",
+          "description": "Report each playbook rule as compliant, deviation or missing with the value found, cite the document, and declare only read tools.",
+          "benefit_hypothesis": "If every rule is reported with its source, attorneys will trust the review enough to start negotiation from it.",
+          "priority": "must",
+          "stories": [
+            {
+              "ref": "story-playbook",
+              "title": "Report each playbook rule for a contract",
+              "kind": "user",
+              "user_story": "As a commercial attorney, I want a contract checked against the firm playbook, so that I see every deviation before I negotiate.",
+              "description": "Check limitation of liability, governing law, auto-renewal and confidentiality, and report each as compliant, deviation or missing with the value found.",
+              "acceptance_criteria": [
+                {"given": "a contract whose liability cap is below 12 months of fees", "when": "it is reviewed", "then": "the limitation of liability rule is a deviation that names the cap found"},
+                {"given": "a contract governed by a law other than New York or Delaware", "when": "it is reviewed", "then": "the governing law rule is a deviation that names the law found"},
+                {"given": "a contract that renews automatically with a non-renewal notice over 30 days", "when": "it is reviewed", "then": "the auto-renewal rule is a deviation"},
+                {"given": "a contract whose clauses meet the playbook", "when": "it is reviewed", "then": "each rule it meets is reported compliant"},
+                {"given": "a contract without one of the playbook clauses", "when": "it is reviewed", "then": "that rule is reported missing"}
+              ],
+              "story_points": 5,
+              "priority": "must",
+              "depends_on": [],
+              "labels": ["playbook"]
+            },
+            {
+              "ref": "story-cite",
+              "title": "Tie every finding to its source",
+              "kind": "user",
+              "user_story": "As a commercial attorney, I want every finding tied to its source document, so that I can check it before relying on it.",
+              "description": "Each finding line cites the document id, and the answer ends with the attorney review notice.",
+              "acceptance_criteria": [
+                {"given": "a reviewed contract", "when": "the findings are written", "then": "every finding line cites the document id"},
+                {"given": "a reviewed contract", "when": "the answer is written", "then": "it ends with the notice that an attorney must review before negotiating"}
+              ],
+              "story_points": 2,
+              "priority": "must",
+              "depends_on": ["story-playbook"],
+              "labels": ["trust"]
+            },
+            {
+              "ref": "story-skill",
+              "title": "Ship the skill with least privilege and evals",
+              "kind": "enabler",
+              "user_story": "As a firm skill administrator, I want the skill to declare only read tools and ship with eval cases, so that it cannot send or change documents and its release can be gated.",
+              "description": "The manifest lists only read tools and a semantic version, and the eval cases include at least one critical case.",
+              "acceptance_criteria": [
+                {"given": "the skill manifest", "when": "it is registered", "then": "it declares only read tools"},
+                {"given": "the skill package", "when": "it is registered", "then": "it has a semantic version and at least one critical eval case"}
+              ],
+              "story_points": 2,
+              "priority": "must",
+              "depends_on": [],
+              "labels": ["governance"]
+            },
+            {
+              "ref": "story-redline",
+              "title": "Suggest fallback wording for a deviation",
+              "kind": "user",
+              "user_story": "As a commercial attorney, I want fallback wording suggested for each deviation, so that I can propose a redline faster.",
+              "description": "A later slice can offer the playbook's fallback clause for each deviation.",
+              "acceptance_criteria": [
+                {"given": "a deviation was found", "when": "the attorney asks for wording", "then": "the playbook's fallback clause for that rule is shown"},
+                {"given": "no deviation was found", "when": "the attorney asks for wording", "then": "no fallback clause is shown"}
+              ],
+              "story_points": 3,
+              "priority": "could",
+              "depends_on": ["story-playbook"],
+              "labels": ["later"]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "assumptions": ["Contracts in the document system number their clauses with headings"],
+  "open_questions": [],
+  "out_of_scope": ["Editing or sending the contract"],
+  "risks": ["Clause wording outside the usual headings may be reported missing when it exists"]
+}
